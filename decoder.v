@@ -24,7 +24,7 @@ module decoder(
     input clk,
     input reset,
     input brench_com_equ,                       //brench compare equal;     0:unequal/equality check module is not enabled; 1:equal
-    input brench_com_sma,                       //brench compare smaller;   0:rs1>=rs2/smaller check module is not enabled; 2:rs1<rs2
+    input brench_com_sma,                       //brench compare smaller;   0:rs1>=rs2/smaller check module is not enabled; 1:rs1<rs2
     input [31:0]inst_id,
     output reg [31:0] inst_ex,
     output reg [31:0] inst_ma,
@@ -32,6 +32,7 @@ module decoder(
 
     //if level
     output adv_address_sel,                     //jump target,pc + 4,select;0:pc + 4;1:jump target
+    output pc_stop,
     
     //id level
     output data_wr_en,                          //reg write enable;0:disable;1:enable
@@ -42,7 +43,6 @@ module decoder(
     
     //ex level
     output com_sig,                             //compare(sign or unsign); 0:sign; 1:unsign
-    output equ_sma,                             //compare(equal or smaller); 0:equal; 1:smaller
     output [1:0] dataa_address_adv1_adv2_sel,
     //data a,pc(Instruction address),Level 1 data Adventure,Level 2 data Adventure,select;
     //00,01,10,11=data a,pc,Level 1 data Adventure,Level 2 data Adventure
@@ -108,21 +108,21 @@ module decoder(
     //r,i,s,b,u,j 01100,00100(00000)(11001),01000,11000,01101(00101),11011
     assign address_a_sel = (~inst_id[6])&(inst_id[5])&(inst_id[4])&(~inst_id[3])&(inst_id[2]);
     //only lui need all 0
-    wire ex_load_flag;
+    wire wb_load_flag;
     wire id_users1_flag;
     wire id_users2_flag;
-    wire exrd_match_idrs1;
-    wire exrd_match_idrs2;
-    assign ex_load_flag=(~inst_ex[6])&(~inst_ex[5])&(~inst_ex[4])&(~inst_ex[3])&(~inst_ex[2]);
+    wire wbrd_match_idrs1;
+    wire wbrd_match_idrs2;
+    assign wb_load_flag=(inst_wb[6:2]==5'b00000);
     assign id_users1_flag=(~inst_id[2])|((~inst_id[3])&inst_id[6]);
     //u_type,j_type not include
-    assign id_users2_flag=(~inst_id[2])|(inst_id[5]);
+    assign id_users2_flag=(~inst_id[2])&(inst_id[5]);
     //i_type, u_type, j_type not include
-    assign exrd_match_idrs1=(inst_ex[11:7]==inst_id[19:15]);
-    assign exrd_match_idrs2=(inst_ex[11:7]==inst_id[24:20]);
+    assign wbrd_match_idrs1=(inst_wb[11:7]==inst_id[19:15])&(inst_wb[11:7]!=5'b00000);
+    assign wbrd_match_idrs2=(inst_wb[11:7]==inst_id[24:20])&(inst_wb[11:7]!=5'b00000);
 
-    assign adv_load_a_sel = ex_load_flag&id_users1_flag&exrd_match_idrs1;
-    assign adv_load_b_sel = ex_load_flag&id_users2_flag&exrd_match_idrs2;
+    assign adv_load_a_sel = wb_load_flag&id_users1_flag&wbrd_match_idrs1;
+    assign adv_load_b_sel = wb_load_flag&id_users2_flag&wbrd_match_idrs2;
 
 
 
@@ -130,7 +130,6 @@ module decoder(
 
     //ex level
     assign com_sig = inst_ex[13];
-    assign equ_sma = inst_ex[14];
 
     wire ma_userd_flag;
     wire wb_userd_flag;
@@ -140,8 +139,10 @@ module decoder(
 
     wire mard_match_exrs1;
     wire wbrd_match_exrs1;
-    assign mard_match_exrs1 = (inst_ma[11:7]==inst_ex[19:15]);
-    assign wbrd_match_exrs1 = (inst_wb[11:7]==inst_ex[19:15]);
+    wire ex_users1_flag;
+    assign mard_match_exrs1 = (inst_ma[11:7]==inst_ex[19:15])&(inst_ex[19:15]!=5'b00000);
+    assign wbrd_match_exrs1 = (inst_wb[11:7]==inst_ex[19:15])&(inst_ex[19:15]!=5'b00000);
+    assign ex_users1_flag = (~inst_ex[2])|((~inst_ex[3])&inst_ex[6]);
 
     wire pc_need_flag;
     wire adv1_dataa_flag;
@@ -149,37 +150,36 @@ module decoder(
 
 
     wire mard_match_exrs2;
-    wire wbrd_match_exrs2
-    assign mard_match_exrs2 = (inst_ma[11:7]==inst_ex[24:20]);
-    assign wbrd_match_exrs2 = (inst_wb[11:7]==inst_ex[24:20]);
+    wire wbrd_match_exrs2;
+    wire ex_users2_flag;
+    assign mard_match_exrs2 = (inst_ma[11:7]==inst_ex[24:20])&(inst_ex[24:20]!=5'b00000);
+    assign wbrd_match_exrs2 = (inst_wb[11:7]==inst_ex[24:20])&(inst_ex[24:20]!=5'b00000);
+    assign ex_users2_flag = (~inst_ex[2])|(inst_ex[5]);
 
     wire imm_need_flag;
     wire adv1_datab_flag;
     wire adv2_datab_flag;
 
-    assign pc_need_flag = ((inst_ex[6])&(inst_ex[5])&(~inst_ex[4])&(inst_ex[3])&(inst_ex[2]))|
-    ((~inst_ex[6])&(~inst_ex[5])&(inst_ex[4])&(~inst_ex[3])&(inst_ex[2]))|
-    ((inst_ex[6])&(inst_ex[5])&(~inst_ex[4])&(~inst_ex[3])&(~inst_ex[2]));
+    assign pc_need_flag = (inst_ex[6:2]==5'b11011)|((inst_ex[6:2]==5'b00101))|(inst_ex[6:2]==5'b11000);
     //11011,00101,11000 (jal, auipc, brench)
-    assign adv1_dataa_flag = ma_userd_flag&mard_match_exrs1;
-    assign adv2_dataa_flag = wb_userd_flag&wbrd_match_exrs1;
-    assign dataa_address_adv1_adv2_sel = pc_need_flag?(01:(adv1_dataa_flag?10:(adv2_dataa_flag?11:00)))
+    assign adv1_dataa_flag = ma_userd_flag&mard_match_exrs1&ex_users1_flag;
+    assign adv2_dataa_flag = wb_userd_flag&wbrd_match_exrs1&ex_users1_flag;
+    assign dataa_address_adv1_adv2_sel = pc_need_flag?01:(adv1_dataa_flag?10:(adv2_dataa_flag?11:00));
 
 
     assign imm_need_flag = ((inst_ex[6])|(~inst_ex[5])|(~inst_ex[4])|(inst_ex[3])|(inst_ex[2]));
     //only r type don't need imm
-    assign adv1_datab_flag = ma_userd_flag&mard_match_exrs2;
-    assign adv2_datab_flag = wb_userd_flag&wbrd_match_exrs2;
+    assign adv1_datab_flag = ma_userd_flag&mard_match_exrs2&ex_users2_flag;
+    assign adv2_datab_flag = wb_userd_flag&wbrd_match_exrs2&ex_users2_flag;
     assign datab_imm_sel = imm_need_flag;
-    assign datab_adv1_adv2_sel = adv1_datab_flag?(10:(adv2_datab_flag?11:01));
-    //????????
+    assign datab_adv1_adv2_sel = adv1_datab_flag?10:(adv2_datab_flag?11:01);
 
     assign imm_sort = {
         (inst_ex[6:2]==5'b11011),
         ((inst_ex[6:2]==5'b01101)|(inst_ex[6:2]==5'b00101)),
         (inst_ex[6:2]==5'b11000),
-        ((inst_ex[6:2]==5'b00100)|(inst_ex[6:2]==5'b00000)|(inst_ex[6:2]==5'b11001)),
-        (inst_ex[6:2]==5'b01100)
+        (inst_ex[6:2]==5'b01000),
+        ((inst_ex[6:2]==5'b00100)|(inst_ex[6:2]==5'b00000)|(inst_ex[6:2]==5'b11001))
     };
 
 
@@ -197,8 +197,8 @@ module decoder(
         ((r_flag|i_flag)&(inst_ex[14:12]==3'b010)),
         ((r_flag|i_flag)&(inst_ex[14:12]==3'b001)),
         ((r_flag)&(inst_ex[14:12]==3'b000)&(inst_ex[30])),
-        (|alu_sort[9:1]),
-    }
+        (~(|alu_sort[9:1]))
+    };
     //[9:0]=and,or,arithmetic right shift,logical right shift,xor,compare(unsign),compare(sign),left shift,minus,add
 
 
@@ -217,5 +217,49 @@ module decoder(
     assign datard_dataca_address = load_flag?2'b00:(jump_flag?2'b10:2'b01);
 
     assign load_lenth = inst_ma[14:12];
+
+
+
+
+
+    //adventure process
+    //ex reg can used to stop machine, insert bubble, clean wrong inst
+    reg load_bubble_flag_delay;
+    reg adv_address_sel_delay;
+    wire ex_load_flag;
+    wire exrd_match_idrs1;
+    wire exrd_match_idrs2;
+    wire load_bubble_flag;
+    //this signal made pc shutdown one turn
+    assign ex_load_flag = (inst_ex[6:2]==5'b00000);
+    assign exrd_match_idrs1 = (inst_ex[11:7]==inst_id[19:15])&(inst_ex[11:7]!=5'b00000);
+    assign exrd_match_idrs2 = (inst_ex[11:7]==inst_id[24:20])&(inst_ex[11:7]!=5'b00000);
+    assign load_bubble_flag = ex_load_flag&((id_users1_flag&exrd_match_idrs1)|(id_users2_flag&exrd_match_idrs2));
+
+    assign pc_stop = load_bubble_flag;
+
+    always@(posedge clk)begin
+        if(load_bubble_flag|adv_address_sel|adv_address_sel_delay|reset)
+        inst_ex<=32'h00000013;//bubble inst (addi x0,x0,0)
+        else
+        inst_ex<=inst_id;
+    end
+
+    always@(posedge clk)begin
+        load_bubble_flag_delay<=load_bubble_flag;
+        adv_address_sel_delay<=adv_address_sel;
+    end
+
+    always@(posedge clk)begin
+        if(reset)begin
+        inst_wb<=32'h00000013;
+        inst_ma<=32'h00000013;
+        end
+        else begin
+        inst_wb<=inst_ma;
+        inst_ma<=inst_ex;
+        end
+    end
+
 
 endmodule
