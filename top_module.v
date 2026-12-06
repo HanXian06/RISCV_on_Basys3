@@ -34,6 +34,7 @@ module cpu (
 
     // MA already shifts store data into the addressed byte lanes.
     wire [3:0] ma_wr_en;
+    assign ma_wr_en = store_width_ma << alu_ma[1:0];
 
     // Hold rst while preloading the memories through their external ports.
     IF u_if (
@@ -73,7 +74,7 @@ module cpu (
         .dataa_address_sel(alu_a_use_pc_ex),
         .imm_sort(imm_sel_ex),
         .alu_sort(alu_sel_ex),
-        .wr_en(ma_wr_en),
+        .wr_en(store_width_ma),
         .datard_dataca_address(writeback_sel_ma),
         .load_lenth(load_funct3_ma)
     );
