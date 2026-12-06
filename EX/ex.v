@@ -6,9 +6,8 @@ module EX(
     input [4:0] sel_ImmGen_EX,
     input BrUn_EX,
     input [1:0] sel_A_EX, sel_B_EX,
-    input datab_imm_sel,
+    input datab_imm_sel,dataa_pc_sel,
     input [9:0] sel_ALU_EX,
-    input [31:0] ALU_in, // .ALU_in(ALU_out)
     output wire BrEq, BrLT,
     output reg [31:0] ALU_out,
     output wire [31:0] ALU_out_logic,
@@ -21,31 +20,35 @@ ImmGen uut(
     .sel_ImmGen_EX(sel_ImmGen_EX),
     .imm(imm)
 );
-BranchCamp uut1(
-    .Data_A(Data_A),
-    .Data_B(Data_B_EX),
-    .BrUn_EX(BrUn_EX),
-    .BrEq(BrEq),
-    .BrLT(BrLT)
-);
-wire [31:0] dataA_ALU, dataB_ALU_pre,dataB_ALU;
+
+wire [31:0] dataA_ALU,dataA_ALU_pre, dataB_ALU_pre,dataB_ALU;
 mux4_1 uut2(
     .Data(Data_A),
-    .PC_data(PC_EX),
-    .ALU(ALU_in),
+    .PC_data(Data_A),
+    .ALU(ALU_out),
     .DMEM(Data_MEM),
     .sel_EX(sel_A_EX),
-    .data_ALU(dataA_ALU)
+    .data_ALU(dataA_ALU_pre)
 );
 mux4_1 uut3(
     .Data(Data_B_EX),
     .PC_data(Data_B_EX),
-    .ALU(ALU_in),
+    .ALU(ALU_out),
     .DMEM(Data_MEM),
     .sel_EX(sel_B_EX),
     .data_ALU(dataB_ALU_pre)
 );
+
+BranchCamp uut1(
+    .Data_A(dataA_ALU_pre),
+    .Data_B(dataB_ALU_pre),
+    .BrUn_EX(BrUn_EX),
+    .BrEq(BrEq),
+    .BrLT(BrLT)
+);
+
 //mux2_1
+assign dataA_ALU = dataa_pc_sel ? PC_EX : dataA_ALU_pre;
 assign dataB_ALU = datab_imm_sel ? imm : dataB_ALU_pre;
 ALU uut4(
     .dataA(dataA_ALU),
