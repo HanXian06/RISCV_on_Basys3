@@ -128,6 +128,11 @@ module decoder(
 
 
     //ex level
+    wire wb_load_flag;
+    assign wb_load_flag = (inst_wb[6:2] == 5'b00000);
+    wire load_flag;
+    assign load_flag = (inst_ma[6:2]==5'b00000); 
+
     assign com_sig = inst_ex[13];
 
     wire ma_userd_flag;
@@ -160,14 +165,14 @@ module decoder(
 
     assign pc_need_flag = (inst_ex[6:2]==5'b11011)|((inst_ex[6:2]==5'b00101))|(inst_ex[6:2]==5'b11000);
     //11011,00101,11000 (jal, auipc, brench)
-    assign adv1_dataa_flag = ma_userd_flag&mard_match_exrs1&ex_users1_flag;
-    assign adv2_dataa_flag = wb_userd_flag&wbrd_match_exrs1&ex_users1_flag;
+    assign adv1_dataa_flag = ma_userd_flag&mard_match_exrs1&ex_users1_flag&~load_flag;
+    assign adv2_dataa_flag = wb_userd_flag&wbrd_match_exrs1&ex_users1_flag&~wb_load_flag;
     
 
     assign imm_need_flag = ((inst_ex[6])|(~inst_ex[5])|(~inst_ex[4])|(inst_ex[3])|(inst_ex[2]));
     //only r type don't need imm
-    assign adv1_datab_flag = ma_userd_flag&mard_match_exrs2&ex_users2_flag;
-    assign adv2_datab_flag = wb_userd_flag&wbrd_match_exrs2&ex_users2_flag;
+    assign adv1_datab_flag = ma_userd_flag&mard_match_exrs2&ex_users2_flag&~load_flag;
+    assign adv2_datab_flag = wb_userd_flag&wbrd_match_exrs2&ex_users2_flag&~wb_load_flag;
     assign dataa_address_sel = pc_need_flag;
     assign datab_imm_sel = imm_need_flag;
     assign dataa_adv1_adv2_sel = adv1_dataa_flag?10:(adv2_dataa_flag?11:01);
@@ -205,10 +210,8 @@ module decoder(
 
     //ma
     wire storage_flag;
-    wire load_flag;
     wire jump_flag;
     assign storage_flag = (inst_ma[6:2]==5'b01000);
-    assign load_flag = (inst_ma[6:2]==5'b00000);
     assign jump_flag = ({inst_ma[6:4],inst_ma[2]}==4'b1101);
 
     assign wr_en = storage_flag?(inst_ma[13]?4'b1111:(inst_ma[12]?4'b0011:4'b0001)):4'b0000;
@@ -229,13 +232,18 @@ module decoder(
     wire exrd_match_idrs1;
     wire exrd_match_idrs2;
     wire load_bubble_flag;
+    wire mard_match_idrs1;
+    wire mard_match_idrs2;
     //this signal made pc shutdown one turn
     assign ex_load_flag = (inst_ex[6:2]==5'b00000);
     assign exrd_match_idrs1 = (inst_ex[11:7]==inst_id[19:15])&(inst_ex[11:7]!=5'b00000);
     assign exrd_match_idrs2 = (inst_ex[11:7]==inst_id[24:20])&(inst_ex[11:7]!=5'b00000);
-    assign load_bubble_flag = ex_load_flag&((id_users1_flag&exrd_match_idrs1)|(id_users2_flag&exrd_match_idrs2));
+    assign mard_match_idrs1 = (inst_ma[11:7]==inst_id[19:15])&(inst_ma[11:7]!=5'b00000);
+    assign mard_match_idrs2 = (inst_ma[11:7]==inst_id[24:20])&(inst_ma[11:7]!=5'b00000);
+    assign load_bubble_flag = (ex_load_flag&((id_users1_flag&exrd_match_idrs1)|(id_users2_flag&exrd_match_idrs2)))|
+                              (load_flag   &((id_users1_flag&mard_match_idrs1)|(id_users2_flag&mard_match_idrs2)));
 
-    assign pc_stop = load_bubble_flag;
+    assign pc_stop = load_bubble_flag & ~adv_address_sel;
 
     always@(posedge clk or posedge reset)begin
         if(reset)

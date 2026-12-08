@@ -17,6 +17,7 @@ module cpu (
     wire [31:0] pc_ex, inst_ex, rs1_ex, rs2_ex;
     wire [31:0] pc_ma, inst_ma, alu_ma, rs2_ma;
     wire [31:0] inst_wb, data_wb;
+    wire [31:0] data_not_load;
 
     wire pc_stop, redirect_ex, branch_equal, branch_less;
     wire [31:0] alu_result_ex;
@@ -104,7 +105,7 @@ module cpu (
         .rst(rst),
         .Data_A(rs1_ex),
         .Data_B_EX(rs2_ex),
-        .Data_MEM(data_wb),
+        .Data_MEM(data_not_load),
         .PC_EX(pc_ex),
         .inst(inst_ex[31:7]),
         .sel_ImmGen_EX(imm_sel_ex),
@@ -138,6 +139,7 @@ module cpu (
         .ena(dmem_en),
         .A_data_out(dmem_read_data),
         .data_WB(data_wb),
+        .data_not_load(data_not_load),
         .inst_WB()
     );
 endmodule

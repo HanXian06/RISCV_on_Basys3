@@ -40,6 +40,7 @@ module MA(
     // 读回DMEM信号（来自外部）
     output [31:0] A_data_out,       // 外部读取数据
     // MA输出信号
+    output [31:0] data_not_load,    // 非load指令的数据前传
     output [31:0] data_WB,          // MA -> WB 流水线寄存器
     output reg [31:0] inst_WB       // MA -> WB 流水线寄存器
     );
@@ -106,5 +107,7 @@ module MA(
 
     // data_extended与data_other已经对齐且打了一拍，输出data_WB只需要组合逻辑输出，不能再打一拍
     assign data_WB = sel ? data_extended : data_other;
+    // data_not_load前传专用，不走寄存器
+    assign data_not_load = data_other;
 
 endmodule
