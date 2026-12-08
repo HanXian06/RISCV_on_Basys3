@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.test_tmp/
+build/
+results/
+settings.json
+*.tmp

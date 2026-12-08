@@ -1,0 +1,58 @@
+test_build_invokes_the_cross_compiler_and_publishes_only_validated_output (test_build.BuildPipelineTests.test_build_invokes_the_cross_compiler_and_publishes_only_validated_output) ... ok
+test_build_reports_compiler_diagnostics (test_build.BuildPipelineTests.test_build_reports_compiler_diagnostics) ... ok
+test_explicit_toolchain_root_and_executable_are_resolved (test_build.CompilerDiscoveryTests.test_explicit_toolchain_root_and_executable_are_resolved) ... ok
+test_invalid_explicit_override_is_not_silently_replaced (test_build.CompilerDiscoveryTests.test_invalid_explicit_override_is_not_silently_replaced) ... ok
+test_compiles_with_real_gcc_and_exports_rodata_data_and_bss (test_build.GccBuildTests.test_compiles_with_real_gcc_and_exports_rodata_data_and_bss) ... skipped 'RISC-V bare-metal G++ was not found. Configure the compiler executable or toolchain directory in the application, pass --compiler, or put the compiler on PATH. It must support RV32I/ILP32.'
+test_demo_compiles_and_reserves_finished_instruction_and_result_words (test_build.GccBuildTests.test_demo_compiles_and_reserves_finished_instruction_and_result_words) ... skipped 'RISC-V bare-metal G++ was not found. Configure the compiler executable or toolchain directory in the application, pass --compiler, or put the compiler on PATH. It must support RV32I/ILP32.'
+test_linker_rejects_static_storage_reaching_the_stack (test_build.GccBuildTests.test_linker_rejects_static_storage_reaching_the_stack) ... skipped 'RISC-V bare-metal G++ was not found. Configure the compiler executable or toolchain directory in the application, pass --compiler, or put the compiler on PATH. It must support RV32I/ILP32.'
+test_doctor_uses_the_compiler_path_remembered_by_the_window (test_cli.CliTests.test_doctor_uses_the_compiler_path_remembered_by_the_window) ... ok
+test_help_and_compiler_diagnostics_need_no_device (test_cli.CliTests.test_help_and_compiler_diagnostics_need_no_device) ... ok
+test_noninteractive_manual_mode_rejected_before_build_or_uart (test_cli.CliTests.test_noninteractive_manual_mode_rejected_before_build_or_uart) ... ok
+test_unusable_auto_output_rejected_before_compilation_and_serial (test_cli.CliTests.test_unusable_auto_output_rejected_before_compilation_and_serial) ... ok
+test_missing_settings_uses_defaults (test_config_handoff.ConfigTests.test_missing_settings_uses_defaults) ... ok
+test_preferences_survive_restart (test_config_handoff.ConfigTests.test_preferences_survive_restart) ... ok
+test_rejects_invalid_settings_before_device_access (test_config_handoff.ConfigTests.test_rejects_invalid_settings_before_device_access) ... ok
+test_atomic_write_retries_a_short_windows_sharing_violation (test_config_handoff.HandoffTests.test_atomic_write_retries_a_short_windows_sharing_violation) ... ok
+test_concurrent_atomic_writes_use_separate_temporary_files (test_config_handoff.HandoffTests.test_concurrent_atomic_writes_use_separate_temporary_files) ... ok
+test_history_and_failed_publication_cannot_change_previous_effective_data (test_config_handoff.HandoffTests.test_history_and_failed_publication_cannot_change_previous_effective_data) ... ok
+test_inputs_use_explicit_byte_addresses_and_leave_original_image (test_config_handoff.HandoffTests.test_inputs_use_explicit_byte_addresses_and_leave_original_image) ... ok
+test_only_selected_values_are_handed_to_cpp (test_config_handoff.HandoffTests.test_only_selected_values_are_handed_to_cpp) ... ok
+test_applies_result_section_initializer_over_zero_filled_bank (test_elf.ElfTests.test_applies_result_section_initializer_over_zero_filled_bank) ... ok
+test_rejects_compressed_elf_flag (test_elf.ElfTests.test_rejects_compressed_elf_flag) ... ok
+test_rejects_compression_on_allocated_elf_sections (test_elf.ElfTests.test_rejects_compression_on_allocated_elf_sections) ... ok
+test_rejects_non_base_rv32i_instructions_even_with_clear_elf_flags (test_elf.ElfTests.test_rejects_non_base_rv32i_instructions_even_with_clear_elf_flags) ... ok
+test_rejects_nonzero_entry_and_incorrect_finish (test_elf.ElfTests.test_rejects_nonzero_entry_and_incorrect_finish) ... ok
+test_rejects_static_load_crossing_into_reserved_stack (test_elf.ElfTests.test_rejects_static_load_crossing_into_reserved_stack) ... ok
+test_rejects_unknown_allocated_section (test_elf.ElfTests.test_rejects_unknown_allocated_section) ... ok
+test_segment_contents_are_exported_as_little_endian_words_in_the_right_bank (test_elf.ElfTests.test_segment_contents_are_exported_as_little_endian_words_in_the_right_bank) ... ok
+test_selecting_a_new_build_cannot_handoff_the_previous_result (test_gui.GuiTests.test_selecting_a_new_build_cannot_handoff_the_previous_result) ... ok
+test_elf_through_real_session_to_effective_host_result (test_integration.EndToEndTests.test_elf_through_real_session_to_effective_host_result) ... ok
+test_read_reply_preserves_unsigned_word_and_zero_bytes (test_protocol.ProtocolTests.test_read_reply_preserves_unsigned_word_and_zero_bytes) ... ok
+test_rejects_fields_outside_wire_width (test_protocol.ProtocolTests.test_rejects_fields_outside_wire_width) ... ok
+test_rejects_invalid_frames (test_protocol.ProtocolTests.test_rejects_invalid_frames) ... ok
+test_wire_encoding_uses_little_endian_and_excludes_header_from_sum (test_protocol.ProtocolTests.test_wire_encoding_uses_little_endian_and_excludes_header_from_sum) ... ok
+test_hex_uses_byte_offset_and_explicit_word_count (test_result.ResultTests.test_hex_uses_byte_offset_and_explicit_word_count) ... ok
+test_invalid_decode_does_not_create_a_run_directory (test_result.ResultTests.test_invalid_decode_does_not_create_a_run_directory) ... ok
+test_invalid_json_metadata_does_not_leave_partial_results (test_result.ResultTests.test_invalid_json_metadata_does_not_leave_partial_results) ... ok
+test_rejects_unsupported_types_invalid_utf8_and_bad_ranges (test_result.ResultTests.test_rejects_unsupported_types_invalid_utf8_and_bad_ranges) ... ok
+test_saves_full_binary_and_json_for_selected_values_without_overwriting (test_result.ResultTests.test_saves_full_binary_and_json_for_selected_values_without_overwriting) ... ok
+test_signed_and_unsigned_word_decoding (test_result.ResultTests.test_signed_and_unsigned_word_decoding) ... ok
+test_text_and_raw_decode_without_discarding_nul_bytes (test_result.ResultTests.test_text_and_raw_decode_without_discarding_nul_bytes) ... ok
+test_cancels_while_receiving_and_closes_the_port (test_session.SessionTests.test_cancels_while_receiving_and_closes_the_port) ... ok
+test_discards_previous_job_replies_that_arrive_during_upload (test_session.SessionTests.test_discards_previous_job_replies_that_arrive_during_upload) ... ok
+test_does_not_accept_a_final_reply_delivered_after_the_deadline (test_session.SessionTests.test_does_not_accept_a_final_reply_delivered_after_the_deadline) ... ok
+test_opens_a_raw_8n1_port_with_modem_control_lines_inactive (test_session.SessionTests.test_opens_a_raw_8n1_port_with_modem_control_lines_inactive) ... ok
+test_partial_reply_times_out_without_resending_read (test_session.SessionTests.test_partial_reply_times_out_without_resending_read) ... ok
+test_pre_cancel_does_not_construct_the_port (test_session.SessionTests.test_pre_cancel_does_not_construct_the_port) ... ok
+test_read_eof_is_reported_and_does_not_retry (test_session.SessionTests.test_read_eof_is_reported_and_does_not_retry) ... ok
+test_rejects_a_bad_reply_without_resending_read (test_session.SessionTests.test_rejects_a_bad_reply_without_resending_read) ... ok
+test_serializes_one_complete_job_and_collects_fragmented_binary_replies (test_session.SessionTests.test_serializes_one_complete_job_and_collects_fragmented_binary_replies) ... ok
+test_stalled_output_buffer_does_not_send_the_next_command (test_session.SessionTests.test_stalled_output_buffer_does_not_send_the_next_command) ... ok
+test_validates_the_entire_job_before_constructing_the_port (test_session.SessionTests.test_validates_the_entire_job_before_constructing_the_port) ... ok
+test_write_deadline_scales_for_a_slow_wire (test_session.SessionTests.test_write_deadline_scales_for_a_slow_wire) ... ok
+test_write_stall_does_not_start_the_cpu (test_session.SessionTests.test_write_stall_does_not_start_the_cpu) ... ok
+
+----------------------------------------------------------------------
+Ran 53 tests in 2.028s
+
+OK (skipped=3)

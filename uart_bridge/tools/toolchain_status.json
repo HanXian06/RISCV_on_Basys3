@@ -1,0 +1,37 @@
+{
+  "compiler_available": false,
+  "compiler_path": null,
+  "target_architecture": "rv32i",
+  "target_abi": "ilp32",
+  "path_check": {
+    "riscv_none_elf_gcc_found": false,
+    "riscv32_unknown_elf_gcc_found": false,
+    "riscv64_unknown_elf_gcc_found": false
+  },
+  "local_search": {
+    "riscv_gcc_found": false,
+    "locations": [
+      "C:/Apps",
+      "C:/Program Files",
+      "C:/Program Files (x86)",
+      "C:/ProgramData",
+      "User Downloads, Desktop, Documents, application data, and tool directories"
+    ],
+    "limited_by_access_restrictions": true
+  },
+  "wsl": {
+    "launcher_found": true,
+    "installed_distribution_found": false
+  },
+  "dependencies": {
+    "directory": "_vendor",
+    "pyserial": "3.5",
+    "pyelftools": "0.32",
+    "verification": [
+      "Imported both packages from the project vendor directory",
+      "Imported serial port enumeration and ELFFile",
+      "Serial port enumeration completed with zero ports detected"
+    ]
+  },
+  "real_compilation_verified": false
+}

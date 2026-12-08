@@ -1,0 +1,5 @@
+{
+  "writes": [
+    {"address": "0x1000", "type": "u32", "values": [10]}
+  ]
+}
