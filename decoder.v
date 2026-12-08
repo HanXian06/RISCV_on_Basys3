@@ -81,7 +81,7 @@ module decoder(
                 brench_jump_flag=0;
             end
         end
-        else if(~inst_ex[14])begin              //compare equal
+        else /*if(~inst_ex[14])*/begin              //compare equal
             if(inst_ex[12])begin            //unequal?
                 if(~brench_com_equ)     //yes
                 brench_jump_flag=1;
@@ -238,10 +238,12 @@ module decoder(
     assign pc_stop = load_bubble_flag;
 
     always@(posedge clk or posedge reset)begin
-        if(load_bubble_flag|adv_address_sel|adv_address_sel_delay|reset)
-        inst_ex<=32'h00000013;//bubble inst (addi x0,x0,0)
+        if(reset)
+            inst_ex<=32'h00000013;
+        else if (load_bubble_flag | adv_address_sel | adv_address_sel_delay)
+            inst_ex<=32'h00000013;//bubble inst (addi x0,x0,0)
         else
-        inst_ex<=inst_id;
+            inst_ex<=inst_id;
     end
 
     always@(posedge clk)begin

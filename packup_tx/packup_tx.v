@@ -25,7 +25,6 @@ module packup_tx #(
     reg finish_flag;                           // 记住完成事件，允许run_finish早于READ请求
     reg [12:0] addr;                           // 当前读取的字地址
     reg [13:0] word_cnt;                       // 剩余字数，包含当前字
-    reg [31:0] data;                           // 保存当前字，发送期间保持不变
     reg [3:0] byte_cnt;                        // 一帧9Byte，依次为0~8
     reg [7:0] checksum;
 
@@ -69,7 +68,6 @@ module packup_tx #(
             finish_flag <= 1'b0;
             addr <= 13'd0;
             word_cnt <= 14'd0;
-            data <= 32'd0;
             byte_cnt <= 4'd0;
             checksum <= 8'd0;
         end
