@@ -40,11 +40,8 @@ module PC(
             pc_reg <= 32'd0;    // 复位
         end
         else begin
-            if (load) begin     // 加载外部输入
-                pc_reg <= addr;
-            end
-            else if (en) begin  // PC + 4正常计数
-                pc_reg <= pc_reg + 32'd4;
+            if (en) begin       // 加载外部输入 or PC + 4正常计数
+                pc_reg <= load ? addr : pc_reg + 32'd4;
             end
             else begin          // PC保持，不计数
                 pc_reg <= pc_reg;
