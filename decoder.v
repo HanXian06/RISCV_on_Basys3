@@ -237,7 +237,7 @@ module decoder(
 
     assign pc_stop = load_bubble_flag;
 
-    always@(posedge clk)begin
+    always@(posedge clk or posedge reset)begin
         if(load_bubble_flag|adv_address_sel|adv_address_sel_delay|reset)
         inst_ex<=32'h00000013;//bubble inst (addi x0,x0,0)
         else
@@ -249,7 +249,7 @@ module decoder(
         adv_address_sel_delay<=adv_address_sel;
     end
 
-    always@(posedge clk)begin
+    always@(posedge clk or posedge reset)begin
         if(reset)begin
         inst_wb<=32'h00000013;
         inst_ma<=32'h00000013;

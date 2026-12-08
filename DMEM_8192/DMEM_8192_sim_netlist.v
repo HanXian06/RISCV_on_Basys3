@@ -1,10 +1,10 @@
 // Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
 // --------------------------------------------------------------------------------
 // Tool Version: Vivado v.2019.1 (win64) Build 2552052 Fri May 24 14:49:42 MDT 2019
-// Date        : Fri Nov 27 19:13:21 2026
+// Date        : Sat Nov 28 20:15:11 2026
 // Host        : HanXian running 64-bit major release  (build 9200)
 // Command     : write_verilog -force -mode funcsim
-//               c:/Apps/Work/FDU/Vivado/RISCV/RISCV.srcs/sources_1/ip/DMEM_8192/DMEM_8192_sim_netlist.v
+//               C:/Apps/Work/FDU/Vivado/RISCV/RISCV.srcs/sources_1/ip/DMEM_8192/DMEM_8192_sim_netlist.v
 // Design      : DMEM_8192
 // Purpose     : This verilog netlist is a functional simulation representation of the design and should not be modified
 //               or synthesized. This netlist cannot be used for SDF annotated simulation.
@@ -101,7 +101,7 @@ module DMEM_8192
   (* C_HAS_ENA = "1" *) 
   (* C_HAS_ENB = "1" *) 
   (* C_HAS_INJECTERR = "0" *) 
-  (* C_HAS_MEM_OUTPUT_REGS_A = "1" *) 
+  (* C_HAS_MEM_OUTPUT_REGS_A = "0" *) 
   (* C_HAS_MEM_OUTPUT_REGS_B = "0" *) 
   (* C_HAS_MUX_OUTPUT_REGS_A = "0" *) 
   (* C_HAS_MUX_OUTPUT_REGS_B = "0" *) 
@@ -219,24 +219,24 @@ module DMEM_8192_blk_mem_gen_generic_cstr
    (douta,
     doutb,
     clka,
-    ena,
     addra,
     addrb,
     dina,
     dinb,
     wea,
     web,
+    ena,
     enb);
   output [31:0]douta;
   output [31:0]doutb;
   input clka;
-  input ena;
   input [12:0]addra;
   input [12:0]addrb;
   input [31:0]dina;
   input [31:0]dinb;
   input [3:0]wea;
   input [3:0]web;
+  input ena;
   input enb;
 
   wire [12:0]addra;
@@ -405,7 +405,6 @@ module DMEM_8192_blk_mem_gen_generic_cstr
         .clka(clka),
         .dina(dina[7:0]),
         .dinb(dinb[7:0]),
-        .ena(ena),
         .wea(wea[0]),
         .web(web[0]));
   DMEM_8192_blk_mem_gen_prim_width__parameterized0 \ramloop[1].ram.r 
@@ -416,7 +415,6 @@ module DMEM_8192_blk_mem_gen_generic_cstr
         .clka(clka),
         .dina(dina[7:0]),
         .dinb(dinb[7:0]),
-        .ena(ena),
         .ram_ena(ram_ena),
         .ram_enb(ram_enb),
         .wea(wea[0]),
@@ -431,7 +429,6 @@ module DMEM_8192_blk_mem_gen_generic_cstr
         .clka(clka),
         .dina(dina[15:8]),
         .dinb(dinb[15:8]),
-        .ena(ena),
         .wea(wea[1]),
         .web(web[1]));
   DMEM_8192_blk_mem_gen_prim_width__parameterized2 \ramloop[3].ram.r 
@@ -442,7 +439,6 @@ module DMEM_8192_blk_mem_gen_generic_cstr
         .clka(clka),
         .dina(dina[15:8]),
         .dinb(dinb[15:8]),
-        .ena(ena),
         .ram_ena(ram_ena),
         .ram_enb(ram_enb),
         .wea(wea[1]),
@@ -469,7 +465,6 @@ module DMEM_8192_blk_mem_gen_generic_cstr
         .clka(clka),
         .dina(dina[23:16]),
         .dinb(dinb[23:16]),
-        .ena(ena),
         .ram_ena(ram_ena),
         .ram_enb(ram_enb),
         .wea(wea[2]),
@@ -484,7 +479,6 @@ module DMEM_8192_blk_mem_gen_generic_cstr
         .clka(clka),
         .dina(dina[31:24]),
         .dinb(dinb[31:24]),
-        .ena(ena),
         .wea(wea[3]),
         .web(web[3]));
   DMEM_8192_blk_mem_gen_prim_width__parameterized6 \ramloop[7].ram.r 
@@ -506,8 +500,8 @@ endmodule
 (* ORIG_REF_NAME = "blk_mem_gen_mux" *) 
 module DMEM_8192_blk_mem_gen_mux
    (douta,
-    ena,
     addra,
+    ena,
     clka,
     DOADO,
     \douta[31] ,
@@ -518,8 +512,8 @@ module DMEM_8192_blk_mem_gen_mux
     \douta[7] ,
     \douta[7]_0 );
   output [31:0]douta;
-  input ena;
   input [0:0]addra;
+  input ena;
   input clka;
   input [7:0]DOADO;
   input [7:0]\douta[31] ;
@@ -542,24 +536,23 @@ module DMEM_8192_blk_mem_gen_mux
   wire [7:0]\douta[7] ;
   wire [7:0]\douta[7]_0 ;
   wire ena;
+  wire \no_softecc_sel_reg.ce_pri.sel_pipe[1]_i_1_n_0 ;
   wire [1:1]sel_pipe;
-  wire [1:1]sel_pipe_d1;
 
-  (* SOFT_HLUTNM = "soft_lutpair15" *) 
   LUT3 #(
     .INIT(8'hAC)) 
     \douta[0]_INST_0 
        (.I0(\douta[7] [0]),
         .I1(\douta[7]_0 [0]),
-        .I2(sel_pipe_d1),
+        .I2(sel_pipe),
         .O(douta[0]));
-  (* SOFT_HLUTNM = "soft_lutpair10" *) 
+  (* SOFT_HLUTNM = "soft_lutpair11" *) 
   LUT3 #(
     .INIT(8'hAC)) 
     \douta[10]_INST_0 
        (.I0(\douta[15] [2]),
         .I1(\douta[15]_0 [2]),
-        .I2(sel_pipe_d1),
+        .I2(sel_pipe),
         .O(douta[10]));
   (* SOFT_HLUTNM = "soft_lutpair10" *) 
   LUT3 #(
@@ -567,15 +560,15 @@ module DMEM_8192_blk_mem_gen_mux
     \douta[11]_INST_0 
        (.I0(\douta[15] [3]),
         .I1(\douta[15]_0 [3]),
-        .I2(sel_pipe_d1),
+        .I2(sel_pipe),
         .O(douta[11]));
-  (* SOFT_HLUTNM = "soft_lutpair9" *) 
+  (* SOFT_HLUTNM = "soft_lutpair10" *) 
   LUT3 #(
     .INIT(8'hAC)) 
     \douta[12]_INST_0 
        (.I0(\douta[15] [4]),
         .I1(\douta[15]_0 [4]),
-        .I2(sel_pipe_d1),
+        .I2(sel_pipe),
         .O(douta[12]));
   (* SOFT_HLUTNM = "soft_lutpair9" *) 
   LUT3 #(
@@ -583,15 +576,15 @@ module DMEM_8192_blk_mem_gen_mux
     \douta[13]_INST_0 
        (.I0(\douta[15] [5]),
         .I1(\douta[15]_0 [5]),
-        .I2(sel_pipe_d1),
+        .I2(sel_pipe),
         .O(douta[13]));
-  (* SOFT_HLUTNM = "soft_lutpair8" *) 
+  (* SOFT_HLUTNM = "soft_lutpair9" *) 
   LUT3 #(
     .INIT(8'hAC)) 
     \douta[14]_INST_0 
        (.I0(\douta[15] [6]),
         .I1(\douta[15]_0 [6]),
-        .I2(sel_pipe_d1),
+        .I2(sel_pipe),
         .O(douta[14]));
   (* SOFT_HLUTNM = "soft_lutpair8" *) 
   LUT3 #(
@@ -599,15 +592,15 @@ module DMEM_8192_blk_mem_gen_mux
     \douta[15]_INST_0 
        (.I0(\douta[15] [7]),
         .I1(\douta[15]_0 [7]),
-        .I2(sel_pipe_d1),
+        .I2(sel_pipe),
         .O(douta[15]));
-  (* SOFT_HLUTNM = "soft_lutpair7" *) 
+  (* SOFT_HLUTNM = "soft_lutpair8" *) 
   LUT3 #(
     .INIT(8'hAC)) 
     \douta[16]_INST_0 
        (.I0(\douta[23] [0]),
         .I1(\douta[23]_0 [0]),
-        .I2(sel_pipe_d1),
+        .I2(sel_pipe),
         .O(douta[16]));
   (* SOFT_HLUTNM = "soft_lutpair7" *) 
   LUT3 #(
@@ -615,15 +608,15 @@ module DMEM_8192_blk_mem_gen_mux
     \douta[17]_INST_0 
        (.I0(\douta[23] [1]),
         .I1(\douta[23]_0 [1]),
-        .I2(sel_pipe_d1),
+        .I2(sel_pipe),
         .O(douta[17]));
-  (* SOFT_HLUTNM = "soft_lutpair6" *) 
+  (* SOFT_HLUTNM = "soft_lutpair7" *) 
   LUT3 #(
     .INIT(8'hAC)) 
     \douta[18]_INST_0 
        (.I0(\douta[23] [2]),
         .I1(\douta[23]_0 [2]),
-        .I2(sel_pipe_d1),
+        .I2(sel_pipe),
         .O(douta[18]));
   (* SOFT_HLUTNM = "soft_lutpair6" *) 
   LUT3 #(
@@ -631,7 +624,7 @@ module DMEM_8192_blk_mem_gen_mux
     \douta[19]_INST_0 
        (.I0(\douta[23] [3]),
         .I1(\douta[23]_0 [3]),
-        .I2(sel_pipe_d1),
+        .I2(sel_pipe),
         .O(douta[19]));
   (* SOFT_HLUTNM = "soft_lutpair15" *) 
   LUT3 #(
@@ -639,15 +632,15 @@ module DMEM_8192_blk_mem_gen_mux
     \douta[1]_INST_0 
        (.I0(\douta[7] [1]),
         .I1(\douta[7]_0 [1]),
-        .I2(sel_pipe_d1),
+        .I2(sel_pipe),
         .O(douta[1]));
-  (* SOFT_HLUTNM = "soft_lutpair5" *) 
+  (* SOFT_HLUTNM = "soft_lutpair6" *) 
   LUT3 #(
     .INIT(8'hAC)) 
     \douta[20]_INST_0 
        (.I0(\douta[23] [4]),
         .I1(\douta[23]_0 [4]),
-        .I2(sel_pipe_d1),
+        .I2(sel_pipe),
         .O(douta[20]));
   (* SOFT_HLUTNM = "soft_lutpair5" *) 
   LUT3 #(
@@ -655,15 +648,15 @@ module DMEM_8192_blk_mem_gen_mux
     \douta[21]_INST_0 
        (.I0(\douta[23] [5]),
         .I1(\douta[23]_0 [5]),
-        .I2(sel_pipe_d1),
+        .I2(sel_pipe),
         .O(douta[21]));
-  (* SOFT_HLUTNM = "soft_lutpair4" *) 
+  (* SOFT_HLUTNM = "soft_lutpair5" *) 
   LUT3 #(
     .INIT(8'hAC)) 
     \douta[22]_INST_0 
        (.I0(\douta[23] [6]),
         .I1(\douta[23]_0 [6]),
-        .I2(sel_pipe_d1),
+        .I2(sel_pipe),
         .O(douta[22]));
   (* SOFT_HLUTNM = "soft_lutpair4" *) 
   LUT3 #(
@@ -671,15 +664,15 @@ module DMEM_8192_blk_mem_gen_mux
     \douta[23]_INST_0 
        (.I0(\douta[23] [7]),
         .I1(\douta[23]_0 [7]),
-        .I2(sel_pipe_d1),
+        .I2(sel_pipe),
         .O(douta[23]));
-  (* SOFT_HLUTNM = "soft_lutpair3" *) 
+  (* SOFT_HLUTNM = "soft_lutpair4" *) 
   LUT3 #(
     .INIT(8'hAC)) 
     \douta[24]_INST_0 
        (.I0(DOADO[0]),
         .I1(\douta[31] [0]),
-        .I2(sel_pipe_d1),
+        .I2(sel_pipe),
         .O(douta[24]));
   (* SOFT_HLUTNM = "soft_lutpair3" *) 
   LUT3 #(
@@ -687,15 +680,15 @@ module DMEM_8192_blk_mem_gen_mux
     \douta[25]_INST_0 
        (.I0(DOADO[1]),
         .I1(\douta[31] [1]),
-        .I2(sel_pipe_d1),
+        .I2(sel_pipe),
         .O(douta[25]));
-  (* SOFT_HLUTNM = "soft_lutpair2" *) 
+  (* SOFT_HLUTNM = "soft_lutpair3" *) 
   LUT3 #(
     .INIT(8'hAC)) 
     \douta[26]_INST_0 
        (.I0(DOADO[2]),
         .I1(\douta[31] [2]),
-        .I2(sel_pipe_d1),
+        .I2(sel_pipe),
         .O(douta[26]));
   (* SOFT_HLUTNM = "soft_lutpair2" *) 
   LUT3 #(
@@ -703,15 +696,15 @@ module DMEM_8192_blk_mem_gen_mux
     \douta[27]_INST_0 
        (.I0(DOADO[3]),
         .I1(\douta[31] [3]),
-        .I2(sel_pipe_d1),
+        .I2(sel_pipe),
         .O(douta[27]));
-  (* SOFT_HLUTNM = "soft_lutpair1" *) 
+  (* SOFT_HLUTNM = "soft_lutpair2" *) 
   LUT3 #(
     .INIT(8'hAC)) 
     \douta[28]_INST_0 
        (.I0(DOADO[4]),
         .I1(\douta[31] [4]),
-        .I2(sel_pipe_d1),
+        .I2(sel_pipe),
         .O(douta[28]));
   (* SOFT_HLUTNM = "soft_lutpair1" *) 
   LUT3 #(
@@ -719,23 +712,23 @@ module DMEM_8192_blk_mem_gen_mux
     \douta[29]_INST_0 
        (.I0(DOADO[5]),
         .I1(\douta[31] [5]),
-        .I2(sel_pipe_d1),
+        .I2(sel_pipe),
         .O(douta[29]));
-  (* SOFT_HLUTNM = "soft_lutpair14" *) 
+  (* SOFT_HLUTNM = "soft_lutpair15" *) 
   LUT3 #(
     .INIT(8'hAC)) 
     \douta[2]_INST_0 
        (.I0(\douta[7] [2]),
         .I1(\douta[7]_0 [2]),
-        .I2(sel_pipe_d1),
+        .I2(sel_pipe),
         .O(douta[2]));
-  (* SOFT_HLUTNM = "soft_lutpair0" *) 
+  (* SOFT_HLUTNM = "soft_lutpair1" *) 
   LUT3 #(
     .INIT(8'hAC)) 
     \douta[30]_INST_0 
        (.I0(DOADO[6]),
         .I1(\douta[31] [6]),
-        .I2(sel_pipe_d1),
+        .I2(sel_pipe),
         .O(douta[30]));
   (* SOFT_HLUTNM = "soft_lutpair0" *) 
   LUT3 #(
@@ -743,7 +736,7 @@ module DMEM_8192_blk_mem_gen_mux
     \douta[31]_INST_0 
        (.I0(DOADO[7]),
         .I1(\douta[31] [7]),
-        .I2(sel_pipe_d1),
+        .I2(sel_pipe),
         .O(douta[31]));
   (* SOFT_HLUTNM = "soft_lutpair14" *) 
   LUT3 #(
@@ -751,15 +744,15 @@ module DMEM_8192_blk_mem_gen_mux
     \douta[3]_INST_0 
        (.I0(\douta[7] [3]),
         .I1(\douta[7]_0 [3]),
-        .I2(sel_pipe_d1),
+        .I2(sel_pipe),
         .O(douta[3]));
-  (* SOFT_HLUTNM = "soft_lutpair13" *) 
+  (* SOFT_HLUTNM = "soft_lutpair14" *) 
   LUT3 #(
     .INIT(8'hAC)) 
     \douta[4]_INST_0 
        (.I0(\douta[7] [4]),
         .I1(\douta[7]_0 [4]),
-        .I2(sel_pipe_d1),
+        .I2(sel_pipe),
         .O(douta[4]));
   (* SOFT_HLUTNM = "soft_lutpair13" *) 
   LUT3 #(
@@ -767,15 +760,15 @@ module DMEM_8192_blk_mem_gen_mux
     \douta[5]_INST_0 
        (.I0(\douta[7] [5]),
         .I1(\douta[7]_0 [5]),
-        .I2(sel_pipe_d1),
+        .I2(sel_pipe),
         .O(douta[5]));
-  (* SOFT_HLUTNM = "soft_lutpair12" *) 
+  (* SOFT_HLUTNM = "soft_lutpair13" *) 
   LUT3 #(
     .INIT(8'hAC)) 
     \douta[6]_INST_0 
        (.I0(\douta[7] [6]),
         .I1(\douta[7]_0 [6]),
-        .I2(sel_pipe_d1),
+        .I2(sel_pipe),
         .O(douta[6]));
   (* SOFT_HLUTNM = "soft_lutpair12" *) 
   LUT3 #(
@@ -783,15 +776,15 @@ module DMEM_8192_blk_mem_gen_mux
     \douta[7]_INST_0 
        (.I0(\douta[7] [7]),
         .I1(\douta[7]_0 [7]),
-        .I2(sel_pipe_d1),
+        .I2(sel_pipe),
         .O(douta[7]));
-  (* SOFT_HLUTNM = "soft_lutpair11" *) 
+  (* SOFT_HLUTNM = "soft_lutpair12" *) 
   LUT3 #(
     .INIT(8'hAC)) 
     \douta[8]_INST_0 
        (.I0(\douta[15] [0]),
         .I1(\douta[15]_0 [0]),
-        .I2(sel_pipe_d1),
+        .I2(sel_pipe),
         .O(douta[8]));
   (* SOFT_HLUTNM = "soft_lutpair11" *) 
   LUT3 #(
@@ -799,22 +792,22 @@ module DMEM_8192_blk_mem_gen_mux
     \douta[9]_INST_0 
        (.I0(\douta[15] [1]),
         .I1(\douta[15]_0 [1]),
-        .I2(sel_pipe_d1),
+        .I2(sel_pipe),
         .O(douta[9]));
-  FDRE #(
-    .INIT(1'b0)) 
-    \no_softecc_norm_sel2.has_mem_regs.WITHOUT_ECC_PIPE.ce_pri.sel_pipe_d1_reg[1] 
-       (.C(clka),
-        .CE(ena),
-        .D(sel_pipe),
-        .Q(sel_pipe_d1),
-        .R(1'b0));
+  (* SOFT_HLUTNM = "soft_lutpair0" *) 
+  LUT3 #(
+    .INIT(8'hB8)) 
+    \no_softecc_sel_reg.ce_pri.sel_pipe[1]_i_1 
+       (.I0(addra),
+        .I1(ena),
+        .I2(sel_pipe),
+        .O(\no_softecc_sel_reg.ce_pri.sel_pipe[1]_i_1_n_0 ));
   FDRE #(
     .INIT(1'b0)) 
     \no_softecc_sel_reg.ce_pri.sel_pipe_reg[1] 
        (.C(clka),
-        .CE(ena),
-        .D(addra),
+        .CE(1'b1),
+        .D(\no_softecc_sel_reg.ce_pri.sel_pipe[1]_i_1_n_0 ),
         .Q(sel_pipe),
         .R(1'b0));
 endmodule
@@ -1141,7 +1134,6 @@ module DMEM_8192_blk_mem_gen_prim_width
     clka,
     \DEVICE_7SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram_1 ,
     \DEVICE_7SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram_2 ,
-    ena,
     addra,
     addrb,
     dina,
@@ -1153,7 +1145,6 @@ module DMEM_8192_blk_mem_gen_prim_width
   input clka;
   input \DEVICE_7SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram_1 ;
   input \DEVICE_7SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram_2 ;
-  input ena;
   input [11:0]addra;
   input [11:0]addrb;
   input [7:0]dina;
@@ -1170,7 +1161,6 @@ module DMEM_8192_blk_mem_gen_prim_width
   wire clka;
   wire [7:0]dina;
   wire [7:0]dinb;
-  wire ena;
   wire [0:0]wea;
   wire [0:0]web;
 
@@ -1184,7 +1174,6 @@ module DMEM_8192_blk_mem_gen_prim_width
         .clka(clka),
         .dina(dina),
         .dinb(dinb),
-        .ena(ena),
         .wea(wea),
         .web(web));
 endmodule
@@ -1196,7 +1185,6 @@ module DMEM_8192_blk_mem_gen_prim_width__parameterized0
     clka,
     ram_ena,
     ram_enb,
-    ena,
     addra,
     addrb,
     dina,
@@ -1208,7 +1196,6 @@ module DMEM_8192_blk_mem_gen_prim_width__parameterized0
   input clka;
   input ram_ena;
   input ram_enb;
-  input ena;
   input [11:0]addra;
   input [11:0]addrb;
   input [7:0]dina;
@@ -1223,7 +1210,6 @@ module DMEM_8192_blk_mem_gen_prim_width__parameterized0
   wire clka;
   wire [7:0]dina;
   wire [7:0]dinb;
-  wire ena;
   wire ram_ena;
   wire ram_enb;
   wire [0:0]wea;
@@ -1237,7 +1223,6 @@ module DMEM_8192_blk_mem_gen_prim_width__parameterized0
         .clka(clka),
         .dina(dina),
         .dinb(dinb),
-        .ena(ena),
         .ram_ena(ram_ena),
         .ram_enb(ram_enb),
         .wea(wea),
@@ -1251,7 +1236,6 @@ module DMEM_8192_blk_mem_gen_prim_width__parameterized1
     clka,
     \DEVICE_7SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram_1 ,
     \DEVICE_7SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram_2 ,
-    ena,
     addra,
     addrb,
     dina,
@@ -1263,7 +1247,6 @@ module DMEM_8192_blk_mem_gen_prim_width__parameterized1
   input clka;
   input \DEVICE_7SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram_1 ;
   input \DEVICE_7SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram_2 ;
-  input ena;
   input [11:0]addra;
   input [11:0]addrb;
   input [7:0]dina;
@@ -1280,7 +1263,6 @@ module DMEM_8192_blk_mem_gen_prim_width__parameterized1
   wire clka;
   wire [7:0]dina;
   wire [7:0]dinb;
-  wire ena;
   wire [0:0]wea;
   wire [0:0]web;
 
@@ -1294,7 +1276,6 @@ module DMEM_8192_blk_mem_gen_prim_width__parameterized1
         .clka(clka),
         .dina(dina),
         .dinb(dinb),
-        .ena(ena),
         .wea(wea),
         .web(web));
 endmodule
@@ -1306,7 +1287,6 @@ module DMEM_8192_blk_mem_gen_prim_width__parameterized2
     clka,
     ram_ena,
     ram_enb,
-    ena,
     addra,
     addrb,
     dina,
@@ -1318,7 +1298,6 @@ module DMEM_8192_blk_mem_gen_prim_width__parameterized2
   input clka;
   input ram_ena;
   input ram_enb;
-  input ena;
   input [11:0]addra;
   input [11:0]addrb;
   input [7:0]dina;
@@ -1333,7 +1312,6 @@ module DMEM_8192_blk_mem_gen_prim_width__parameterized2
   wire clka;
   wire [7:0]dina;
   wire [7:0]dinb;
-  wire ena;
   wire ram_ena;
   wire ram_enb;
   wire [0:0]wea;
@@ -1347,7 +1325,6 @@ module DMEM_8192_blk_mem_gen_prim_width__parameterized2
         .clka(clka),
         .dina(dina),
         .dinb(dinb),
-        .ena(ena),
         .ram_ena(ram_ena),
         .ram_enb(ram_enb),
         .wea(wea),
@@ -1361,26 +1338,26 @@ module DMEM_8192_blk_mem_gen_prim_width__parameterized3
     ena_0,
     enb_0,
     clka,
-    ena,
     addra,
     addrb,
     dina,
     dinb,
     wea,
     web,
+    ena,
     enb);
   output [7:0]\DEVICE_7SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram ;
   output [7:0]\DEVICE_7SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram_0 ;
   output ena_0;
   output enb_0;
   input clka;
-  input ena;
   input [12:0]addra;
   input [12:0]addrb;
   input [7:0]dina;
   input [7:0]dinb;
   input [0:0]wea;
   input [0:0]web;
+  input ena;
   input enb;
 
   wire [7:0]\DEVICE_7SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram ;
@@ -1420,7 +1397,6 @@ module DMEM_8192_blk_mem_gen_prim_width__parameterized4
     clka,
     ram_ena,
     ram_enb,
-    ena,
     addra,
     addrb,
     dina,
@@ -1432,7 +1408,6 @@ module DMEM_8192_blk_mem_gen_prim_width__parameterized4
   input clka;
   input ram_ena;
   input ram_enb;
-  input ena;
   input [11:0]addra;
   input [11:0]addrb;
   input [7:0]dina;
@@ -1447,7 +1422,6 @@ module DMEM_8192_blk_mem_gen_prim_width__parameterized4
   wire clka;
   wire [7:0]dina;
   wire [7:0]dinb;
-  wire ena;
   wire ram_ena;
   wire ram_enb;
   wire [0:0]wea;
@@ -1461,7 +1435,6 @@ module DMEM_8192_blk_mem_gen_prim_width__parameterized4
         .clka(clka),
         .dina(dina),
         .dinb(dinb),
-        .ena(ena),
         .ram_ena(ram_ena),
         .ram_enb(ram_enb),
         .wea(wea),
@@ -1475,7 +1448,6 @@ module DMEM_8192_blk_mem_gen_prim_width__parameterized5
     clka,
     \DEVICE_7SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram_1 ,
     \DEVICE_7SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram_2 ,
-    ena,
     addra,
     addrb,
     dina,
@@ -1487,7 +1459,6 @@ module DMEM_8192_blk_mem_gen_prim_width__parameterized5
   input clka;
   input \DEVICE_7SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram_1 ;
   input \DEVICE_7SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram_2 ;
-  input ena;
   input [11:0]addra;
   input [11:0]addrb;
   input [7:0]dina;
@@ -1504,7 +1475,6 @@ module DMEM_8192_blk_mem_gen_prim_width__parameterized5
   wire clka;
   wire [7:0]dina;
   wire [7:0]dinb;
-  wire ena;
   wire [0:0]wea;
   wire [0:0]web;
 
@@ -1518,7 +1488,6 @@ module DMEM_8192_blk_mem_gen_prim_width__parameterized5
         .clka(clka),
         .dina(dina),
         .dinb(dinb),
-        .ena(ena),
         .wea(wea),
         .web(web));
 endmodule
@@ -1530,26 +1499,26 @@ module DMEM_8192_blk_mem_gen_prim_width__parameterized6
     ram_ena,
     ram_enb,
     clka,
-    ena,
     addra,
     addrb,
     dina,
     dinb,
     wea,
     web,
+    ena,
     enb);
   output [7:0]DOADO;
   output [7:0]DOBDO;
   output ram_ena;
   output ram_enb;
   input clka;
-  input ena;
   input [12:0]addra;
   input [12:0]addrb;
   input [7:0]dina;
   input [7:0]dinb;
   input [0:0]wea;
   input [0:0]web;
+  input ena;
   input enb;
 
   wire [7:0]DOADO;
@@ -1589,7 +1558,6 @@ module DMEM_8192_blk_mem_gen_prim_wrapper
     clka,
     \DEVICE_7SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram_2 ,
     \DEVICE_7SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram_3 ,
-    ena,
     addra,
     addrb,
     dina,
@@ -1601,7 +1569,6 @@ module DMEM_8192_blk_mem_gen_prim_wrapper
   input clka;
   input \DEVICE_7SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram_2 ;
   input \DEVICE_7SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram_3 ;
-  input ena;
   input [11:0]addra;
   input [11:0]addrb;
   input [7:0]dina;
@@ -1620,7 +1587,6 @@ module DMEM_8192_blk_mem_gen_prim_wrapper
   wire clka;
   wire [7:0]dina;
   wire [7:0]dinb;
-  wire ena;
   wire [0:0]wea;
   wire [0:0]web;
   wire \NLW_DEVICE_7SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram_CASCADEOUTA_UNCONNECTED ;
@@ -1636,7 +1602,7 @@ module DMEM_8192_blk_mem_gen_prim_wrapper
 
   (* box_type = "PRIMITIVE" *) 
   RAMB36E1 #(
-    .DOA_REG(1),
+    .DOA_REG(0),
     .DOB_REG(0),
     .EN_ECC_READ("FALSE"),
     .EN_ECC_WRITE("FALSE"),
@@ -1835,7 +1801,7 @@ module DMEM_8192_blk_mem_gen_prim_wrapper
         .INJECTDBITERR(1'b0),
         .INJECTSBITERR(1'b0),
         .RDADDRECC(\NLW_DEVICE_7SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram_RDADDRECC_UNCONNECTED [8:0]),
-        .REGCEAREGCE(ena),
+        .REGCEAREGCE(1'b0),
         .REGCEB(1'b0),
         .RSTRAMARSTRAM(1'b0),
         .RSTRAMB(1'b0),
@@ -1853,7 +1819,6 @@ module DMEM_8192_blk_mem_gen_prim_wrapper__parameterized0
     clka,
     ram_ena,
     ram_enb,
-    ena,
     addra,
     addrb,
     dina,
@@ -1865,7 +1830,6 @@ module DMEM_8192_blk_mem_gen_prim_wrapper__parameterized0
   input clka;
   input ram_ena;
   input ram_enb;
-  input ena;
   input [11:0]addra;
   input [11:0]addrb;
   input [7:0]dina;
@@ -1882,7 +1846,6 @@ module DMEM_8192_blk_mem_gen_prim_wrapper__parameterized0
   wire clka;
   wire [7:0]dina;
   wire [7:0]dinb;
-  wire ena;
   wire ram_ena;
   wire ram_enb;
   wire [0:0]wea;
@@ -1900,7 +1863,7 @@ module DMEM_8192_blk_mem_gen_prim_wrapper__parameterized0
 
   (* box_type = "PRIMITIVE" *) 
   RAMB36E1 #(
-    .DOA_REG(1),
+    .DOA_REG(0),
     .DOB_REG(0),
     .EN_ECC_READ("FALSE"),
     .EN_ECC_WRITE("FALSE"),
@@ -2099,7 +2062,7 @@ module DMEM_8192_blk_mem_gen_prim_wrapper__parameterized0
         .INJECTDBITERR(1'b0),
         .INJECTSBITERR(1'b0),
         .RDADDRECC(\NLW_DEVICE_7SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram_RDADDRECC_UNCONNECTED [8:0]),
-        .REGCEAREGCE(ena),
+        .REGCEAREGCE(1'b0),
         .REGCEB(1'b0),
         .RSTRAMARSTRAM(1'b0),
         .RSTRAMB(1'b0),
@@ -2117,7 +2080,6 @@ module DMEM_8192_blk_mem_gen_prim_wrapper__parameterized1
     clka,
     \DEVICE_7SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram_2 ,
     \DEVICE_7SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram_3 ,
-    ena,
     addra,
     addrb,
     dina,
@@ -2129,7 +2091,6 @@ module DMEM_8192_blk_mem_gen_prim_wrapper__parameterized1
   input clka;
   input \DEVICE_7SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram_2 ;
   input \DEVICE_7SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram_3 ;
-  input ena;
   input [11:0]addra;
   input [11:0]addrb;
   input [7:0]dina;
@@ -2148,7 +2109,6 @@ module DMEM_8192_blk_mem_gen_prim_wrapper__parameterized1
   wire clka;
   wire [7:0]dina;
   wire [7:0]dinb;
-  wire ena;
   wire [0:0]wea;
   wire [0:0]web;
   wire \NLW_DEVICE_7SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram_CASCADEOUTA_UNCONNECTED ;
@@ -2164,7 +2124,7 @@ module DMEM_8192_blk_mem_gen_prim_wrapper__parameterized1
 
   (* box_type = "PRIMITIVE" *) 
   RAMB36E1 #(
-    .DOA_REG(1),
+    .DOA_REG(0),
     .DOB_REG(0),
     .EN_ECC_READ("FALSE"),
     .EN_ECC_WRITE("FALSE"),
@@ -2363,7 +2323,7 @@ module DMEM_8192_blk_mem_gen_prim_wrapper__parameterized1
         .INJECTDBITERR(1'b0),
         .INJECTSBITERR(1'b0),
         .RDADDRECC(\NLW_DEVICE_7SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram_RDADDRECC_UNCONNECTED [8:0]),
-        .REGCEAREGCE(ena),
+        .REGCEAREGCE(1'b0),
         .REGCEB(1'b0),
         .RSTRAMARSTRAM(1'b0),
         .RSTRAMB(1'b0),
@@ -2381,7 +2341,6 @@ module DMEM_8192_blk_mem_gen_prim_wrapper__parameterized2
     clka,
     ram_ena,
     ram_enb,
-    ena,
     addra,
     addrb,
     dina,
@@ -2393,7 +2352,6 @@ module DMEM_8192_blk_mem_gen_prim_wrapper__parameterized2
   input clka;
   input ram_ena;
   input ram_enb;
-  input ena;
   input [11:0]addra;
   input [11:0]addrb;
   input [7:0]dina;
@@ -2410,7 +2368,6 @@ module DMEM_8192_blk_mem_gen_prim_wrapper__parameterized2
   wire clka;
   wire [7:0]dina;
   wire [7:0]dinb;
-  wire ena;
   wire ram_ena;
   wire ram_enb;
   wire [0:0]wea;
@@ -2428,7 +2385,7 @@ module DMEM_8192_blk_mem_gen_prim_wrapper__parameterized2
 
   (* box_type = "PRIMITIVE" *) 
   RAMB36E1 #(
-    .DOA_REG(1),
+    .DOA_REG(0),
     .DOB_REG(0),
     .EN_ECC_READ("FALSE"),
     .EN_ECC_WRITE("FALSE"),
@@ -2627,7 +2584,7 @@ module DMEM_8192_blk_mem_gen_prim_wrapper__parameterized2
         .INJECTDBITERR(1'b0),
         .INJECTSBITERR(1'b0),
         .RDADDRECC(\NLW_DEVICE_7SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram_RDADDRECC_UNCONNECTED [8:0]),
-        .REGCEAREGCE(ena),
+        .REGCEAREGCE(1'b0),
         .REGCEB(1'b0),
         .RSTRAMARSTRAM(1'b0),
         .RSTRAMB(1'b0),
@@ -2645,26 +2602,26 @@ module DMEM_8192_blk_mem_gen_prim_wrapper__parameterized3
     ena_0,
     enb_0,
     clka,
-    ena,
     addra,
     addrb,
     dina,
     dinb,
     wea,
     web,
+    ena,
     enb);
   output [7:0]\DEVICE_7SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram_0 ;
   output [7:0]\DEVICE_7SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram_1 ;
   output ena_0;
   output enb_0;
   input clka;
-  input ena;
   input [12:0]addra;
   input [12:0]addrb;
   input [7:0]dina;
   input [7:0]dinb;
   input [0:0]wea;
   input [0:0]web;
+  input ena;
   input enb;
 
   wire [7:0]\DEVICE_7SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram_0 ;
@@ -2695,7 +2652,7 @@ module DMEM_8192_blk_mem_gen_prim_wrapper__parameterized3
 
   (* box_type = "PRIMITIVE" *) 
   RAMB36E1 #(
-    .DOA_REG(1),
+    .DOA_REG(0),
     .DOB_REG(0),
     .EN_ECC_READ("FALSE"),
     .EN_ECC_WRITE("FALSE"),
@@ -2894,7 +2851,7 @@ module DMEM_8192_blk_mem_gen_prim_wrapper__parameterized3
         .INJECTDBITERR(1'b0),
         .INJECTSBITERR(1'b0),
         .RDADDRECC(\NLW_DEVICE_7SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram_RDADDRECC_UNCONNECTED [8:0]),
-        .REGCEAREGCE(ena),
+        .REGCEAREGCE(1'b0),
         .REGCEB(1'b0),
         .RSTRAMARSTRAM(1'b0),
         .RSTRAMB(1'b0),
@@ -2924,7 +2881,6 @@ module DMEM_8192_blk_mem_gen_prim_wrapper__parameterized4
     clka,
     ram_ena,
     ram_enb,
-    ena,
     addra,
     addrb,
     dina,
@@ -2936,7 +2892,6 @@ module DMEM_8192_blk_mem_gen_prim_wrapper__parameterized4
   input clka;
   input ram_ena;
   input ram_enb;
-  input ena;
   input [11:0]addra;
   input [11:0]addrb;
   input [7:0]dina;
@@ -2953,7 +2908,6 @@ module DMEM_8192_blk_mem_gen_prim_wrapper__parameterized4
   wire clka;
   wire [7:0]dina;
   wire [7:0]dinb;
-  wire ena;
   wire ram_ena;
   wire ram_enb;
   wire [0:0]wea;
@@ -2971,7 +2925,7 @@ module DMEM_8192_blk_mem_gen_prim_wrapper__parameterized4
 
   (* box_type = "PRIMITIVE" *) 
   RAMB36E1 #(
-    .DOA_REG(1),
+    .DOA_REG(0),
     .DOB_REG(0),
     .EN_ECC_READ("FALSE"),
     .EN_ECC_WRITE("FALSE"),
@@ -3170,7 +3124,7 @@ module DMEM_8192_blk_mem_gen_prim_wrapper__parameterized4
         .INJECTDBITERR(1'b0),
         .INJECTSBITERR(1'b0),
         .RDADDRECC(\NLW_DEVICE_7SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram_RDADDRECC_UNCONNECTED [8:0]),
-        .REGCEAREGCE(ena),
+        .REGCEAREGCE(1'b0),
         .REGCEB(1'b0),
         .RSTRAMARSTRAM(1'b0),
         .RSTRAMB(1'b0),
@@ -3188,7 +3142,6 @@ module DMEM_8192_blk_mem_gen_prim_wrapper__parameterized5
     clka,
     \DEVICE_7SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram_2 ,
     \DEVICE_7SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram_3 ,
-    ena,
     addra,
     addrb,
     dina,
@@ -3200,7 +3153,6 @@ module DMEM_8192_blk_mem_gen_prim_wrapper__parameterized5
   input clka;
   input \DEVICE_7SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram_2 ;
   input \DEVICE_7SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram_3 ;
-  input ena;
   input [11:0]addra;
   input [11:0]addrb;
   input [7:0]dina;
@@ -3219,7 +3171,6 @@ module DMEM_8192_blk_mem_gen_prim_wrapper__parameterized5
   wire clka;
   wire [7:0]dina;
   wire [7:0]dinb;
-  wire ena;
   wire [0:0]wea;
   wire [0:0]web;
   wire \NLW_DEVICE_7SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram_CASCADEOUTA_UNCONNECTED ;
@@ -3235,7 +3186,7 @@ module DMEM_8192_blk_mem_gen_prim_wrapper__parameterized5
 
   (* box_type = "PRIMITIVE" *) 
   RAMB36E1 #(
-    .DOA_REG(1),
+    .DOA_REG(0),
     .DOB_REG(0),
     .EN_ECC_READ("FALSE"),
     .EN_ECC_WRITE("FALSE"),
@@ -3434,7 +3385,7 @@ module DMEM_8192_blk_mem_gen_prim_wrapper__parameterized5
         .INJECTDBITERR(1'b0),
         .INJECTSBITERR(1'b0),
         .RDADDRECC(\NLW_DEVICE_7SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram_RDADDRECC_UNCONNECTED [8:0]),
-        .REGCEAREGCE(ena),
+        .REGCEAREGCE(1'b0),
         .REGCEB(1'b0),
         .RSTRAMARSTRAM(1'b0),
         .RSTRAMB(1'b0),
@@ -3452,26 +3403,26 @@ module DMEM_8192_blk_mem_gen_prim_wrapper__parameterized6
     ram_ena,
     ram_enb,
     clka,
-    ena,
     addra,
     addrb,
     dina,
     dinb,
     wea,
     web,
+    ena,
     enb);
   output [7:0]DOADO;
   output [7:0]DOBDO;
   output ram_ena;
   output ram_enb;
   input clka;
-  input ena;
   input [12:0]addra;
   input [12:0]addrb;
   input [7:0]dina;
   input [7:0]dinb;
   input [0:0]wea;
   input [0:0]web;
+  input ena;
   input enb;
 
   wire \DEVICE_7SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram_n_71 ;
@@ -3502,7 +3453,7 @@ module DMEM_8192_blk_mem_gen_prim_wrapper__parameterized6
 
   (* box_type = "PRIMITIVE" *) 
   RAMB36E1 #(
-    .DOA_REG(1),
+    .DOA_REG(0),
     .DOB_REG(0),
     .EN_ECC_READ("FALSE"),
     .EN_ECC_WRITE("FALSE"),
@@ -3701,7 +3652,7 @@ module DMEM_8192_blk_mem_gen_prim_wrapper__parameterized6
         .INJECTDBITERR(1'b0),
         .INJECTSBITERR(1'b0),
         .RDADDRECC(\NLW_DEVICE_7SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram_RDADDRECC_UNCONNECTED [8:0]),
-        .REGCEAREGCE(ena),
+        .REGCEAREGCE(1'b0),
         .REGCEB(1'b0),
         .RSTRAMARSTRAM(1'b0),
         .RSTRAMB(1'b0),
@@ -3729,24 +3680,24 @@ module DMEM_8192_blk_mem_gen_top
    (douta,
     doutb,
     clka,
-    ena,
     addra,
     addrb,
     dina,
     dinb,
     wea,
     web,
+    ena,
     enb);
   output [31:0]douta;
   output [31:0]doutb;
   input clka;
-  input ena;
   input [12:0]addra;
   input [12:0]addrb;
   input [31:0]dina;
   input [31:0]dinb;
   input [3:0]wea;
   input [3:0]web;
+  input ena;
   input enb;
 
   wire [12:0]addra;
@@ -3784,7 +3735,7 @@ endmodule
 (* C_EN_RDADDRA_CHG = "0" *) (* C_EN_RDADDRB_CHG = "0" *) (* C_EN_SAFETY_CKT = "0" *) 
 (* C_EN_SHUTDOWN_PIN = "0" *) (* C_EN_SLEEP_PIN = "0" *) (* C_EST_POWER_SUMMARY = "Estimated Power for IP     :     20.388 mW" *) 
 (* C_FAMILY = "artix7" *) (* C_HAS_AXI_ID = "0" *) (* C_HAS_ENA = "1" *) 
-(* C_HAS_ENB = "1" *) (* C_HAS_INJECTERR = "0" *) (* C_HAS_MEM_OUTPUT_REGS_A = "1" *) 
+(* C_HAS_ENB = "1" *) (* C_HAS_INJECTERR = "0" *) (* C_HAS_MEM_OUTPUT_REGS_A = "0" *) 
 (* C_HAS_MEM_OUTPUT_REGS_B = "0" *) (* C_HAS_MUX_OUTPUT_REGS_A = "0" *) (* C_HAS_MUX_OUTPUT_REGS_B = "0" *) 
 (* C_HAS_REGCEA = "0" *) (* C_HAS_REGCEB = "0" *) (* C_HAS_RSTA = "0" *) 
 (* C_HAS_RSTB = "0" *) (* C_HAS_SOFTECC_INPUT_REGS_A = "0" *) (* C_HAS_SOFTECC_OUTPUT_REGS_B = "0" *) 
@@ -4045,24 +3996,24 @@ module DMEM_8192_blk_mem_gen_v8_4_3_synth
    (douta,
     doutb,
     clka,
-    ena,
     addra,
     addrb,
     dina,
     dinb,
     wea,
     web,
+    ena,
     enb);
   output [31:0]douta;
   output [31:0]doutb;
   input clka;
-  input ena;
   input [12:0]addra;
   input [12:0]addrb;
   input [31:0]dina;
   input [31:0]dinb;
   input [3:0]wea;
   input [3:0]web;
+  input ena;
   input enb;
 
   wire [12:0]addra;

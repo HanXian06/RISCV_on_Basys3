@@ -144,7 +144,7 @@ endmodule
 
 module top_module (
     input  clk,
-    input  rst,
+    input  rst_raw,
     input  rx_in,
     output tx_out
 );
@@ -188,6 +188,12 @@ module top_module (
 
     // DMEM port A belongs to the loader before RUN and to the dumper after RUN.
     assign load_dmem = wr_dmem && !session_rst;
+
+    rst_sync U_rst (
+        .clk(clk),
+        .rst_in(rst_raw),
+        .rst_out(rst)
+    );
 
     UART_RX u_uart_rx (
         .clk(clk),
