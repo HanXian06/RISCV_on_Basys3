@@ -246,8 +246,7 @@ module decoder(
             inst_ex<=inst_id;
     end
 
-    always@(posedge clk)begin
-        load_bubble_flag_delay<=load_bubble_flag;
+    always@(posedge clk) begin
         adv_address_sel_delay<=adv_address_sel;
     end
 
