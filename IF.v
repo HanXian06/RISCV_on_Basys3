@@ -54,7 +54,7 @@ module IF(
     assign load_addr = ALU_shortcut;                            // PC加载shortcut，直接在EX阶段确认跳转
 
     // 调用BRAM IP生成IMEM（深度1024）
-    IMEM_1024B U_IMEM (
+    IMEM_1024 U_IMEM (
         .clka(clk),
         .addra(write_addr),
         .ena(wea),

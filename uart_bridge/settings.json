@@ -1,0 +1,16 @@
+{
+  "port": "COM3",
+  "baud": 1000000,
+  "timeout": 30.0,
+  "frame_gap": 1.0000000000000001e-07,
+  "compiler": "C:/Apps/Work/RISCV_gcc/xpack-riscv-none-elf-gcc-15.2.0-1/bin/riscv-none-elf-g++.exe",
+  "save_dir": "C:/Apps/Work/FDU/课程资料/数电/RISCV/test/output",
+  "auto_return": true,
+  "result_kind": "hex",
+  "result_offset": 0,
+  "result_count": 20,
+  "read_addr": 7680,
+  "read_count": 20,
+  "input_file": "",
+  "last_source": "C:/Apps/Work/FDU/课程资料/数电/RISCV/test/jalr_test.cpp"
+}

@@ -53,7 +53,7 @@
 `timescale 1ns/1ps
 
 (* DowngradeIPIdentifiedWarnings = "yes" *)
-module IMEM_1024B (
+module IMEM_1024 (
   clka,
   ena,
   wea,
@@ -104,7 +104,7 @@ output wire [31 : 0] doutb;
     .C_PRIM_TYPE(1),
     .C_LOAD_INIT_FILE(0),
     .C_INIT_FILE_NAME("no_coe_file_loaded"),
-    .C_INIT_FILE("IMEM_1024B.mem"),
+    .C_INIT_FILE("IMEM_1024.mem"),
     .C_USE_DEFAULT_DATA(0),
     .C_DEFAULT_DATA("0"),
     .C_HAS_RSTA(0),

@@ -3,8 +3,8 @@
 -- Tool Version: Vivado v.2019.1 (win64) Build 2552052 Fri May 24 14:49:42 MDT 2019
 -- Date        : Wed Nov 25 15:00:39 2026
 -- Host        : HanXian running 64-bit major release  (build 9200)
--- Command     : write_vhdl -force -mode synth_stub
---               c:/Apps/Work/FDU/Vivado/RISCV/RISCV.srcs/sources_1/ip/IMEM_1024B/IMEM_1024B_stub.vhdl
+-- Command     : write_vhdl -force -mode synth_stub -rename_top IMEM_1024 -prefix
+--               IMEM_1024_ IMEM_1024B_stub.vhdl
 -- Design      : IMEM_1024B
 -- Purpose     : Stub declaration of top-level module interface
 -- Device      : xc7a35tcpg236-1
@@ -12,7 +12,7 @@
 library IEEE;
 use IEEE.STD_LOGIC_1164.ALL;
 
-entity IMEM_1024B is
+entity IMEM_1024 is
   Port ( 
     clka : in STD_LOGIC;
     ena : in STD_LOGIC;
@@ -25,9 +25,9 @@ entity IMEM_1024B is
     doutb : out STD_LOGIC_VECTOR ( 31 downto 0 )
   );
 
-end IMEM_1024B;
+end IMEM_1024;
 
-architecture stub of IMEM_1024B is
+architecture stub of IMEM_1024 is
 attribute syn_black_box : boolean;
 attribute black_box_pad_pin : string;
 attribute syn_black_box of stub : architecture is true;

@@ -54,7 +54,7 @@
 // (in parentheses) to your own signal names.
 
 //----------- Begin Cut here for INSTANTIATION Template ---// INST_TAG
-IMEM_1024B your_instance_name (
+IMEM_1024 your_instance_name (
   .clka(clka),    // input wire clka
   .ena(ena),      // input wire ena
   .wea(wea),      // input wire [0 : 0] wea
@@ -67,7 +67,7 @@ IMEM_1024B your_instance_name (
 );
 // INST_TAG_END ------ End INSTANTIATION Template ---------
 
-// You must compile the wrapper file IMEM_1024B.v when simulating
-// the core, IMEM_1024B. When compiling the wrapper file, be sure to
+// You must compile the wrapper file IMEM_1024.v when simulating
+// the core, IMEM_1024. When compiling the wrapper file, be sure to
 // reference the Verilog simulation library.
 

@@ -52,7 +52,7 @@
 -- The following code must appear in the VHDL architecture header.
 
 ------------- Begin Cut here for COMPONENT Declaration ------ COMP_TAG
-COMPONENT IMEM_1024B
+COMPONENT IMEM_1024
   PORT (
     clka : IN STD_LOGIC;
     ena : IN STD_LOGIC;
@@ -71,7 +71,7 @@ END COMPONENT;
 -- body. Substitute your own instance name and net names.
 
 ------------- Begin Cut here for INSTANTIATION Template ----- INST_TAG
-your_instance_name : IMEM_1024B
+your_instance_name : IMEM_1024
   PORT MAP (
     clka => clka,
     ena => ena,
@@ -85,7 +85,7 @@ your_instance_name : IMEM_1024B
   );
 -- INST_TAG_END ------ End INSTANTIATION Template ---------
 
--- You must compile the wrapper file IMEM_1024B.vhd when simulating
--- the core, IMEM_1024B. When compiling the wrapper file, be sure to
+-- You must compile the wrapper file IMEM_1024.vhd when simulating
+-- the core, IMEM_1024. When compiling the wrapper file, be sure to
 -- reference the VHDL simulation library.
 

@@ -1,10 +1,10 @@
 -- Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
 -- --------------------------------------------------------------------------------
 -- Tool Version: Vivado v.2019.1 (win64) Build 2552052 Fri May 24 14:49:42 MDT 2019
--- Date        : Fri Nov 27 19:13:21 2026
+-- Date        : Sat Nov 28 20:15:10 2026
 -- Host        : HanXian running 64-bit major release  (build 9200)
--- Command     : write_vhdl -force -mode funcsim
---               c:/Apps/Work/FDU/Vivado/RISCV/RISCV.srcs/sources_1/ip/DMEM_8192/DMEM_8192_sim_netlist.vhdl
+-- Command     : write_vhdl -force -mode funcsim -rename_top DMEM_8192 -prefix
+--               DMEM_8192_ DMEM_8192_sim_netlist.vhdl
 -- Design      : DMEM_8192
 -- Purpose     : This VHDL netlist is a functional simulation representation of the design and should not be modified or
 --               synthesized. This netlist cannot be used for SDF annotated simulation.
@@ -17,8 +17,8 @@ use UNISIM.VCOMPONENTS.ALL;
 entity DMEM_8192_blk_mem_gen_mux is
   port (
     douta : out STD_LOGIC_VECTOR ( 31 downto 0 );
-    ena : in STD_LOGIC;
     addra : in STD_LOGIC_VECTOR ( 0 to 0 );
+    ena : in STD_LOGIC;
     clka : in STD_LOGIC;
     DOADO : in STD_LOGIC_VECTOR ( 7 downto 0 );
     \douta[31]\ : in STD_LOGIC_VECTOR ( 7 downto 0 );
@@ -29,46 +29,44 @@ entity DMEM_8192_blk_mem_gen_mux is
     \douta[7]\ : in STD_LOGIC_VECTOR ( 7 downto 0 );
     \douta[7]_0\ : in STD_LOGIC_VECTOR ( 7 downto 0 )
   );
-  attribute ORIG_REF_NAME : string;
-  attribute ORIG_REF_NAME of DMEM_8192_blk_mem_gen_mux : entity is "blk_mem_gen_mux";
 end DMEM_8192_blk_mem_gen_mux;
 
 architecture STRUCTURE of DMEM_8192_blk_mem_gen_mux is
+  signal \no_softecc_sel_reg.ce_pri.sel_pipe[1]_i_1_n_0\ : STD_LOGIC;
   signal sel_pipe : STD_LOGIC_VECTOR ( 1 to 1 );
-  signal sel_pipe_d1 : STD_LOGIC_VECTOR ( 1 to 1 );
   attribute SOFT_HLUTNM : string;
-  attribute SOFT_HLUTNM of \douta[0]_INST_0\ : label is "soft_lutpair15";
-  attribute SOFT_HLUTNM of \douta[10]_INST_0\ : label is "soft_lutpair10";
+  attribute SOFT_HLUTNM of \douta[10]_INST_0\ : label is "soft_lutpair11";
   attribute SOFT_HLUTNM of \douta[11]_INST_0\ : label is "soft_lutpair10";
-  attribute SOFT_HLUTNM of \douta[12]_INST_0\ : label is "soft_lutpair9";
+  attribute SOFT_HLUTNM of \douta[12]_INST_0\ : label is "soft_lutpair10";
   attribute SOFT_HLUTNM of \douta[13]_INST_0\ : label is "soft_lutpair9";
-  attribute SOFT_HLUTNM of \douta[14]_INST_0\ : label is "soft_lutpair8";
+  attribute SOFT_HLUTNM of \douta[14]_INST_0\ : label is "soft_lutpair9";
   attribute SOFT_HLUTNM of \douta[15]_INST_0\ : label is "soft_lutpair8";
-  attribute SOFT_HLUTNM of \douta[16]_INST_0\ : label is "soft_lutpair7";
+  attribute SOFT_HLUTNM of \douta[16]_INST_0\ : label is "soft_lutpair8";
   attribute SOFT_HLUTNM of \douta[17]_INST_0\ : label is "soft_lutpair7";
-  attribute SOFT_HLUTNM of \douta[18]_INST_0\ : label is "soft_lutpair6";
+  attribute SOFT_HLUTNM of \douta[18]_INST_0\ : label is "soft_lutpair7";
   attribute SOFT_HLUTNM of \douta[19]_INST_0\ : label is "soft_lutpair6";
   attribute SOFT_HLUTNM of \douta[1]_INST_0\ : label is "soft_lutpair15";
-  attribute SOFT_HLUTNM of \douta[20]_INST_0\ : label is "soft_lutpair5";
+  attribute SOFT_HLUTNM of \douta[20]_INST_0\ : label is "soft_lutpair6";
   attribute SOFT_HLUTNM of \douta[21]_INST_0\ : label is "soft_lutpair5";
-  attribute SOFT_HLUTNM of \douta[22]_INST_0\ : label is "soft_lutpair4";
+  attribute SOFT_HLUTNM of \douta[22]_INST_0\ : label is "soft_lutpair5";
   attribute SOFT_HLUTNM of \douta[23]_INST_0\ : label is "soft_lutpair4";
-  attribute SOFT_HLUTNM of \douta[24]_INST_0\ : label is "soft_lutpair3";
+  attribute SOFT_HLUTNM of \douta[24]_INST_0\ : label is "soft_lutpair4";
   attribute SOFT_HLUTNM of \douta[25]_INST_0\ : label is "soft_lutpair3";
-  attribute SOFT_HLUTNM of \douta[26]_INST_0\ : label is "soft_lutpair2";
+  attribute SOFT_HLUTNM of \douta[26]_INST_0\ : label is "soft_lutpair3";
   attribute SOFT_HLUTNM of \douta[27]_INST_0\ : label is "soft_lutpair2";
-  attribute SOFT_HLUTNM of \douta[28]_INST_0\ : label is "soft_lutpair1";
+  attribute SOFT_HLUTNM of \douta[28]_INST_0\ : label is "soft_lutpair2";
   attribute SOFT_HLUTNM of \douta[29]_INST_0\ : label is "soft_lutpair1";
-  attribute SOFT_HLUTNM of \douta[2]_INST_0\ : label is "soft_lutpair14";
-  attribute SOFT_HLUTNM of \douta[30]_INST_0\ : label is "soft_lutpair0";
+  attribute SOFT_HLUTNM of \douta[2]_INST_0\ : label is "soft_lutpair15";
+  attribute SOFT_HLUTNM of \douta[30]_INST_0\ : label is "soft_lutpair1";
   attribute SOFT_HLUTNM of \douta[31]_INST_0\ : label is "soft_lutpair0";
   attribute SOFT_HLUTNM of \douta[3]_INST_0\ : label is "soft_lutpair14";
-  attribute SOFT_HLUTNM of \douta[4]_INST_0\ : label is "soft_lutpair13";
+  attribute SOFT_HLUTNM of \douta[4]_INST_0\ : label is "soft_lutpair14";
   attribute SOFT_HLUTNM of \douta[5]_INST_0\ : label is "soft_lutpair13";
-  attribute SOFT_HLUTNM of \douta[6]_INST_0\ : label is "soft_lutpair12";
+  attribute SOFT_HLUTNM of \douta[6]_INST_0\ : label is "soft_lutpair13";
   attribute SOFT_HLUTNM of \douta[7]_INST_0\ : label is "soft_lutpair12";
-  attribute SOFT_HLUTNM of \douta[8]_INST_0\ : label is "soft_lutpair11";
+  attribute SOFT_HLUTNM of \douta[8]_INST_0\ : label is "soft_lutpair12";
   attribute SOFT_HLUTNM of \douta[9]_INST_0\ : label is "soft_lutpair11";
+  attribute SOFT_HLUTNM of \no_softecc_sel_reg.ce_pri.sel_pipe[1]_i_1\ : label is "soft_lutpair0";
 begin
 \douta[0]_INST_0\: unisim.vcomponents.LUT3
     generic map(
@@ -77,7 +75,7 @@ begin
         port map (
       I0 => \douta[7]\(0),
       I1 => \douta[7]_0\(0),
-      I2 => sel_pipe_d1(1),
+      I2 => sel_pipe(1),
       O => douta(0)
     );
 \douta[10]_INST_0\: unisim.vcomponents.LUT3
@@ -87,7 +85,7 @@ begin
         port map (
       I0 => \douta[15]\(2),
       I1 => \douta[15]_0\(2),
-      I2 => sel_pipe_d1(1),
+      I2 => sel_pipe(1),
       O => douta(10)
     );
 \douta[11]_INST_0\: unisim.vcomponents.LUT3
@@ -97,7 +95,7 @@ begin
         port map (
       I0 => \douta[15]\(3),
       I1 => \douta[15]_0\(3),
-      I2 => sel_pipe_d1(1),
+      I2 => sel_pipe(1),
       O => douta(11)
     );
 \douta[12]_INST_0\: unisim.vcomponents.LUT3
@@ -107,7 +105,7 @@ begin
         port map (
       I0 => \douta[15]\(4),
       I1 => \douta[15]_0\(4),
-      I2 => sel_pipe_d1(1),
+      I2 => sel_pipe(1),
       O => douta(12)
     );
 \douta[13]_INST_0\: unisim.vcomponents.LUT3
@@ -117,7 +115,7 @@ begin
         port map (
       I0 => \douta[15]\(5),
       I1 => \douta[15]_0\(5),
-      I2 => sel_pipe_d1(1),
+      I2 => sel_pipe(1),
       O => douta(13)
     );
 \douta[14]_INST_0\: unisim.vcomponents.LUT3
@@ -127,7 +125,7 @@ begin
         port map (
       I0 => \douta[15]\(6),
       I1 => \douta[15]_0\(6),
-      I2 => sel_pipe_d1(1),
+      I2 => sel_pipe(1),
       O => douta(14)
     );
 \douta[15]_INST_0\: unisim.vcomponents.LUT3
@@ -137,7 +135,7 @@ begin
         port map (
       I0 => \douta[15]\(7),
       I1 => \douta[15]_0\(7),
-      I2 => sel_pipe_d1(1),
+      I2 => sel_pipe(1),
       O => douta(15)
     );
 \douta[16]_INST_0\: unisim.vcomponents.LUT3
@@ -147,7 +145,7 @@ begin
         port map (
       I0 => \douta[23]\(0),
       I1 => \douta[23]_0\(0),
-      I2 => sel_pipe_d1(1),
+      I2 => sel_pipe(1),
       O => douta(16)
     );
 \douta[17]_INST_0\: unisim.vcomponents.LUT3
@@ -157,7 +155,7 @@ begin
         port map (
       I0 => \douta[23]\(1),
       I1 => \douta[23]_0\(1),
-      I2 => sel_pipe_d1(1),
+      I2 => sel_pipe(1),
       O => douta(17)
     );
 \douta[18]_INST_0\: unisim.vcomponents.LUT3
@@ -167,7 +165,7 @@ begin
         port map (
       I0 => \douta[23]\(2),
       I1 => \douta[23]_0\(2),
-      I2 => sel_pipe_d1(1),
+      I2 => sel_pipe(1),
       O => douta(18)
     );
 \douta[19]_INST_0\: unisim.vcomponents.LUT3
@@ -177,7 +175,7 @@ begin
         port map (
       I0 => \douta[23]\(3),
       I1 => \douta[23]_0\(3),
-      I2 => sel_pipe_d1(1),
+      I2 => sel_pipe(1),
       O => douta(19)
     );
 \douta[1]_INST_0\: unisim.vcomponents.LUT3
@@ -187,7 +185,7 @@ begin
         port map (
       I0 => \douta[7]\(1),
       I1 => \douta[7]_0\(1),
-      I2 => sel_pipe_d1(1),
+      I2 => sel_pipe(1),
       O => douta(1)
     );
 \douta[20]_INST_0\: unisim.vcomponents.LUT3
@@ -197,7 +195,7 @@ begin
         port map (
       I0 => \douta[23]\(4),
       I1 => \douta[23]_0\(4),
-      I2 => sel_pipe_d1(1),
+      I2 => sel_pipe(1),
       O => douta(20)
     );
 \douta[21]_INST_0\: unisim.vcomponents.LUT3
@@ -207,7 +205,7 @@ begin
         port map (
       I0 => \douta[23]\(5),
       I1 => \douta[23]_0\(5),
-      I2 => sel_pipe_d1(1),
+      I2 => sel_pipe(1),
       O => douta(21)
     );
 \douta[22]_INST_0\: unisim.vcomponents.LUT3
@@ -217,7 +215,7 @@ begin
         port map (
       I0 => \douta[23]\(6),
       I1 => \douta[23]_0\(6),
-      I2 => sel_pipe_d1(1),
+      I2 => sel_pipe(1),
       O => douta(22)
     );
 \douta[23]_INST_0\: unisim.vcomponents.LUT3
@@ -227,7 +225,7 @@ begin
         port map (
       I0 => \douta[23]\(7),
       I1 => \douta[23]_0\(7),
-      I2 => sel_pipe_d1(1),
+      I2 => sel_pipe(1),
       O => douta(23)
     );
 \douta[24]_INST_0\: unisim.vcomponents.LUT3
@@ -237,7 +235,7 @@ begin
         port map (
       I0 => DOADO(0),
       I1 => \douta[31]\(0),
-      I2 => sel_pipe_d1(1),
+      I2 => sel_pipe(1),
       O => douta(24)
     );
 \douta[25]_INST_0\: unisim.vcomponents.LUT3
@@ -247,7 +245,7 @@ begin
         port map (
       I0 => DOADO(1),
       I1 => \douta[31]\(1),
-      I2 => sel_pipe_d1(1),
+      I2 => sel_pipe(1),
       O => douta(25)
     );
 \douta[26]_INST_0\: unisim.vcomponents.LUT3
@@ -257,7 +255,7 @@ begin
         port map (
       I0 => DOADO(2),
       I1 => \douta[31]\(2),
-      I2 => sel_pipe_d1(1),
+      I2 => sel_pipe(1),
       O => douta(26)
     );
 \douta[27]_INST_0\: unisim.vcomponents.LUT3
@@ -267,7 +265,7 @@ begin
         port map (
       I0 => DOADO(3),
       I1 => \douta[31]\(3),
-      I2 => sel_pipe_d1(1),
+      I2 => sel_pipe(1),
       O => douta(27)
     );
 \douta[28]_INST_0\: unisim.vcomponents.LUT3
@@ -277,7 +275,7 @@ begin
         port map (
       I0 => DOADO(4),
       I1 => \douta[31]\(4),
-      I2 => sel_pipe_d1(1),
+      I2 => sel_pipe(1),
       O => douta(28)
     );
 \douta[29]_INST_0\: unisim.vcomponents.LUT3
@@ -287,7 +285,7 @@ begin
         port map (
       I0 => DOADO(5),
       I1 => \douta[31]\(5),
-      I2 => sel_pipe_d1(1),
+      I2 => sel_pipe(1),
       O => douta(29)
     );
 \douta[2]_INST_0\: unisim.vcomponents.LUT3
@@ -297,7 +295,7 @@ begin
         port map (
       I0 => \douta[7]\(2),
       I1 => \douta[7]_0\(2),
-      I2 => sel_pipe_d1(1),
+      I2 => sel_pipe(1),
       O => douta(2)
     );
 \douta[30]_INST_0\: unisim.vcomponents.LUT3
@@ -307,7 +305,7 @@ begin
         port map (
       I0 => DOADO(6),
       I1 => \douta[31]\(6),
-      I2 => sel_pipe_d1(1),
+      I2 => sel_pipe(1),
       O => douta(30)
     );
 \douta[31]_INST_0\: unisim.vcomponents.LUT3
@@ -317,7 +315,7 @@ begin
         port map (
       I0 => DOADO(7),
       I1 => \douta[31]\(7),
-      I2 => sel_pipe_d1(1),
+      I2 => sel_pipe(1),
       O => douta(31)
     );
 \douta[3]_INST_0\: unisim.vcomponents.LUT3
@@ -327,7 +325,7 @@ begin
         port map (
       I0 => \douta[7]\(3),
       I1 => \douta[7]_0\(3),
-      I2 => sel_pipe_d1(1),
+      I2 => sel_pipe(1),
       O => douta(3)
     );
 \douta[4]_INST_0\: unisim.vcomponents.LUT3
@@ -337,7 +335,7 @@ begin
         port map (
       I0 => \douta[7]\(4),
       I1 => \douta[7]_0\(4),
-      I2 => sel_pipe_d1(1),
+      I2 => sel_pipe(1),
       O => douta(4)
     );
 \douta[5]_INST_0\: unisim.vcomponents.LUT3
@@ -347,7 +345,7 @@ begin
         port map (
       I0 => \douta[7]\(5),
       I1 => \douta[7]_0\(5),
-      I2 => sel_pipe_d1(1),
+      I2 => sel_pipe(1),
       O => douta(5)
     );
 \douta[6]_INST_0\: unisim.vcomponents.LUT3
@@ -357,7 +355,7 @@ begin
         port map (
       I0 => \douta[7]\(6),
       I1 => \douta[7]_0\(6),
-      I2 => sel_pipe_d1(1),
+      I2 => sel_pipe(1),
       O => douta(6)
     );
 \douta[7]_INST_0\: unisim.vcomponents.LUT3
@@ -367,7 +365,7 @@ begin
         port map (
       I0 => \douta[7]\(7),
       I1 => \douta[7]_0\(7),
-      I2 => sel_pipe_d1(1),
+      I2 => sel_pipe(1),
       O => douta(7)
     );
 \douta[8]_INST_0\: unisim.vcomponents.LUT3
@@ -377,7 +375,7 @@ begin
         port map (
       I0 => \douta[15]\(0),
       I1 => \douta[15]_0\(0),
-      I2 => sel_pipe_d1(1),
+      I2 => sel_pipe(1),
       O => douta(8)
     );
 \douta[9]_INST_0\: unisim.vcomponents.LUT3
@@ -387,19 +385,18 @@ begin
         port map (
       I0 => \douta[15]\(1),
       I1 => \douta[15]_0\(1),
-      I2 => sel_pipe_d1(1),
+      I2 => sel_pipe(1),
       O => douta(9)
     );
-\no_softecc_norm_sel2.has_mem_regs.WITHOUT_ECC_PIPE.ce_pri.sel_pipe_d1_reg[1]\: unisim.vcomponents.FDRE
+\no_softecc_sel_reg.ce_pri.sel_pipe[1]_i_1\: unisim.vcomponents.LUT3
     generic map(
-      INIT => '0'
+      INIT => X"B8"
     )
         port map (
-      C => clka,
-      CE => ena,
-      D => sel_pipe(1),
-      Q => sel_pipe_d1(1),
-      R => '0'
+      I0 => addra(0),
+      I1 => ena,
+      I2 => sel_pipe(1),
+      O => \no_softecc_sel_reg.ce_pri.sel_pipe[1]_i_1_n_0\
     );
 \no_softecc_sel_reg.ce_pri.sel_pipe_reg[1]\: unisim.vcomponents.FDRE
     generic map(
@@ -407,8 +404,8 @@ begin
     )
         port map (
       C => clka,
-      CE => ena,
-      D => addra(0),
+      CE => '1',
+      D => \no_softecc_sel_reg.ce_pri.sel_pipe[1]_i_1_n_0\,
       Q => sel_pipe(1),
       R => '0'
     );
@@ -826,7 +823,6 @@ entity DMEM_8192_blk_mem_gen_prim_wrapper is
     clka : in STD_LOGIC;
     \DEVICE_7SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram_2\ : in STD_LOGIC;
     \DEVICE_7SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram_3\ : in STD_LOGIC;
-    ena : in STD_LOGIC;
     addra : in STD_LOGIC_VECTOR ( 11 downto 0 );
     addrb : in STD_LOGIC_VECTOR ( 11 downto 0 );
     dina : in STD_LOGIC_VECTOR ( 7 downto 0 );
@@ -834,8 +830,6 @@ entity DMEM_8192_blk_mem_gen_prim_wrapper is
     wea : in STD_LOGIC_VECTOR ( 0 to 0 );
     web : in STD_LOGIC_VECTOR ( 0 to 0 )
   );
-  attribute ORIG_REF_NAME : string;
-  attribute ORIG_REF_NAME of DMEM_8192_blk_mem_gen_prim_wrapper : entity is "blk_mem_gen_prim_wrapper";
 end DMEM_8192_blk_mem_gen_prim_wrapper;
 
 architecture STRUCTURE of DMEM_8192_blk_mem_gen_prim_wrapper is
@@ -856,7 +850,7 @@ architecture STRUCTURE of DMEM_8192_blk_mem_gen_prim_wrapper is
 begin
 \DEVICE_7SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram\: unisim.vcomponents.RAMB36E1
     generic map(
-      DOA_REG => 1,
+      DOA_REG => 0,
       DOB_REG => 0,
       EN_ECC_READ => false,
       EN_ECC_WRITE => false,
@@ -1066,7 +1060,7 @@ begin
       INJECTDBITERR => '0',
       INJECTSBITERR => '0',
       RDADDRECC(8 downto 0) => \NLW_DEVICE_7SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram_RDADDRECC_UNCONNECTED\(8 downto 0),
-      REGCEAREGCE => ena,
+      REGCEAREGCE => '0',
       REGCEB => '0',
       RSTRAMARSTRAM => '0',
       RSTRAMB => '0',
@@ -1095,7 +1089,6 @@ entity \DMEM_8192_blk_mem_gen_prim_wrapper__parameterized0\ is
     clka : in STD_LOGIC;
     ram_ena : in STD_LOGIC;
     ram_enb : in STD_LOGIC;
-    ena : in STD_LOGIC;
     addra : in STD_LOGIC_VECTOR ( 11 downto 0 );
     addrb : in STD_LOGIC_VECTOR ( 11 downto 0 );
     dina : in STD_LOGIC_VECTOR ( 7 downto 0 );
@@ -1125,7 +1118,7 @@ architecture STRUCTURE of \DMEM_8192_blk_mem_gen_prim_wrapper__parameterized0\ i
 begin
 \DEVICE_7SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram\: unisim.vcomponents.RAMB36E1
     generic map(
-      DOA_REG => 1,
+      DOA_REG => 0,
       DOB_REG => 0,
       EN_ECC_READ => false,
       EN_ECC_WRITE => false,
@@ -1335,7 +1328,7 @@ begin
       INJECTDBITERR => '0',
       INJECTSBITERR => '0',
       RDADDRECC(8 downto 0) => \NLW_DEVICE_7SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram_RDADDRECC_UNCONNECTED\(8 downto 0),
-      REGCEAREGCE => ena,
+      REGCEAREGCE => '0',
       REGCEB => '0',
       RSTRAMARSTRAM => '0',
       RSTRAMB => '0',
@@ -1364,7 +1357,6 @@ entity \DMEM_8192_blk_mem_gen_prim_wrapper__parameterized1\ is
     clka : in STD_LOGIC;
     \DEVICE_7SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram_2\ : in STD_LOGIC;
     \DEVICE_7SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram_3\ : in STD_LOGIC;
-    ena : in STD_LOGIC;
     addra : in STD_LOGIC_VECTOR ( 11 downto 0 );
     addrb : in STD_LOGIC_VECTOR ( 11 downto 0 );
     dina : in STD_LOGIC_VECTOR ( 7 downto 0 );
@@ -1394,7 +1386,7 @@ architecture STRUCTURE of \DMEM_8192_blk_mem_gen_prim_wrapper__parameterized1\ i
 begin
 \DEVICE_7SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram\: unisim.vcomponents.RAMB36E1
     generic map(
-      DOA_REG => 1,
+      DOA_REG => 0,
       DOB_REG => 0,
       EN_ECC_READ => false,
       EN_ECC_WRITE => false,
@@ -1604,7 +1596,7 @@ begin
       INJECTDBITERR => '0',
       INJECTSBITERR => '0',
       RDADDRECC(8 downto 0) => \NLW_DEVICE_7SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram_RDADDRECC_UNCONNECTED\(8 downto 0),
-      REGCEAREGCE => ena,
+      REGCEAREGCE => '0',
       REGCEB => '0',
       RSTRAMARSTRAM => '0',
       RSTRAMB => '0',
@@ -1633,7 +1625,6 @@ entity \DMEM_8192_blk_mem_gen_prim_wrapper__parameterized2\ is
     clka : in STD_LOGIC;
     ram_ena : in STD_LOGIC;
     ram_enb : in STD_LOGIC;
-    ena : in STD_LOGIC;
     addra : in STD_LOGIC_VECTOR ( 11 downto 0 );
     addrb : in STD_LOGIC_VECTOR ( 11 downto 0 );
     dina : in STD_LOGIC_VECTOR ( 7 downto 0 );
@@ -1663,7 +1654,7 @@ architecture STRUCTURE of \DMEM_8192_blk_mem_gen_prim_wrapper__parameterized2\ i
 begin
 \DEVICE_7SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram\: unisim.vcomponents.RAMB36E1
     generic map(
-      DOA_REG => 1,
+      DOA_REG => 0,
       DOB_REG => 0,
       EN_ECC_READ => false,
       EN_ECC_WRITE => false,
@@ -1873,7 +1864,7 @@ begin
       INJECTDBITERR => '0',
       INJECTSBITERR => '0',
       RDADDRECC(8 downto 0) => \NLW_DEVICE_7SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram_RDADDRECC_UNCONNECTED\(8 downto 0),
-      REGCEAREGCE => ena,
+      REGCEAREGCE => '0',
       REGCEB => '0',
       RSTRAMARSTRAM => '0',
       RSTRAMB => '0',
@@ -1902,13 +1893,13 @@ entity \DMEM_8192_blk_mem_gen_prim_wrapper__parameterized3\ is
     ena_0 : out STD_LOGIC;
     enb_0 : out STD_LOGIC;
     clka : in STD_LOGIC;
-    ena : in STD_LOGIC;
     addra : in STD_LOGIC_VECTOR ( 12 downto 0 );
     addrb : in STD_LOGIC_VECTOR ( 12 downto 0 );
     dina : in STD_LOGIC_VECTOR ( 7 downto 0 );
     dinb : in STD_LOGIC_VECTOR ( 7 downto 0 );
     wea : in STD_LOGIC_VECTOR ( 0 to 0 );
     web : in STD_LOGIC_VECTOR ( 0 to 0 );
+    ena : in STD_LOGIC;
     enb : in STD_LOGIC
   );
   attribute ORIG_REF_NAME : string;
@@ -1937,7 +1928,7 @@ begin
   enb_0 <= \^enb_0\;
 \DEVICE_7SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram\: unisim.vcomponents.RAMB36E1
     generic map(
-      DOA_REG => 1,
+      DOA_REG => 0,
       DOB_REG => 0,
       EN_ECC_READ => false,
       EN_ECC_WRITE => false,
@@ -2147,7 +2138,7 @@ begin
       INJECTDBITERR => '0',
       INJECTSBITERR => '0',
       RDADDRECC(8 downto 0) => \NLW_DEVICE_7SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram_RDADDRECC_UNCONNECTED\(8 downto 0),
-      REGCEAREGCE => ena,
+      REGCEAREGCE => '0',
       REGCEB => '0',
       RSTRAMARSTRAM => '0',
       RSTRAMB => '0',
@@ -2194,7 +2185,6 @@ entity \DMEM_8192_blk_mem_gen_prim_wrapper__parameterized4\ is
     clka : in STD_LOGIC;
     ram_ena : in STD_LOGIC;
     ram_enb : in STD_LOGIC;
-    ena : in STD_LOGIC;
     addra : in STD_LOGIC_VECTOR ( 11 downto 0 );
     addrb : in STD_LOGIC_VECTOR ( 11 downto 0 );
     dina : in STD_LOGIC_VECTOR ( 7 downto 0 );
@@ -2224,7 +2214,7 @@ architecture STRUCTURE of \DMEM_8192_blk_mem_gen_prim_wrapper__parameterized4\ i
 begin
 \DEVICE_7SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram\: unisim.vcomponents.RAMB36E1
     generic map(
-      DOA_REG => 1,
+      DOA_REG => 0,
       DOB_REG => 0,
       EN_ECC_READ => false,
       EN_ECC_WRITE => false,
@@ -2434,7 +2424,7 @@ begin
       INJECTDBITERR => '0',
       INJECTSBITERR => '0',
       RDADDRECC(8 downto 0) => \NLW_DEVICE_7SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram_RDADDRECC_UNCONNECTED\(8 downto 0),
-      REGCEAREGCE => ena,
+      REGCEAREGCE => '0',
       REGCEB => '0',
       RSTRAMARSTRAM => '0',
       RSTRAMB => '0',
@@ -2463,7 +2453,6 @@ entity \DMEM_8192_blk_mem_gen_prim_wrapper__parameterized5\ is
     clka : in STD_LOGIC;
     \DEVICE_7SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram_2\ : in STD_LOGIC;
     \DEVICE_7SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram_3\ : in STD_LOGIC;
-    ena : in STD_LOGIC;
     addra : in STD_LOGIC_VECTOR ( 11 downto 0 );
     addrb : in STD_LOGIC_VECTOR ( 11 downto 0 );
     dina : in STD_LOGIC_VECTOR ( 7 downto 0 );
@@ -2493,7 +2482,7 @@ architecture STRUCTURE of \DMEM_8192_blk_mem_gen_prim_wrapper__parameterized5\ i
 begin
 \DEVICE_7SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram\: unisim.vcomponents.RAMB36E1
     generic map(
-      DOA_REG => 1,
+      DOA_REG => 0,
       DOB_REG => 0,
       EN_ECC_READ => false,
       EN_ECC_WRITE => false,
@@ -2703,7 +2692,7 @@ begin
       INJECTDBITERR => '0',
       INJECTSBITERR => '0',
       RDADDRECC(8 downto 0) => \NLW_DEVICE_7SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram_RDADDRECC_UNCONNECTED\(8 downto 0),
-      REGCEAREGCE => ena,
+      REGCEAREGCE => '0',
       REGCEB => '0',
       RSTRAMARSTRAM => '0',
       RSTRAMB => '0',
@@ -2732,13 +2721,13 @@ entity \DMEM_8192_blk_mem_gen_prim_wrapper__parameterized6\ is
     ram_ena : out STD_LOGIC;
     ram_enb : out STD_LOGIC;
     clka : in STD_LOGIC;
-    ena : in STD_LOGIC;
     addra : in STD_LOGIC_VECTOR ( 12 downto 0 );
     addrb : in STD_LOGIC_VECTOR ( 12 downto 0 );
     dina : in STD_LOGIC_VECTOR ( 7 downto 0 );
     dinb : in STD_LOGIC_VECTOR ( 7 downto 0 );
     wea : in STD_LOGIC_VECTOR ( 0 to 0 );
     web : in STD_LOGIC_VECTOR ( 0 to 0 );
+    ena : in STD_LOGIC;
     enb : in STD_LOGIC
   );
   attribute ORIG_REF_NAME : string;
@@ -2767,7 +2756,7 @@ begin
   ram_enb <= \^ram_enb\;
 \DEVICE_7SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram\: unisim.vcomponents.RAMB36E1
     generic map(
-      DOA_REG => 1,
+      DOA_REG => 0,
       DOB_REG => 0,
       EN_ECC_READ => false,
       EN_ECC_WRITE => false,
@@ -2977,7 +2966,7 @@ begin
       INJECTDBITERR => '0',
       INJECTSBITERR => '0',
       RDADDRECC(8 downto 0) => \NLW_DEVICE_7SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram_RDADDRECC_UNCONNECTED\(8 downto 0),
-      REGCEAREGCE => ena,
+      REGCEAREGCE => '0',
       REGCEB => '0',
       RSTRAMARSTRAM => '0',
       RSTRAMB => '0',
@@ -3024,7 +3013,6 @@ entity DMEM_8192_blk_mem_gen_prim_width is
     clka : in STD_LOGIC;
     \DEVICE_7SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram_1\ : in STD_LOGIC;
     \DEVICE_7SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram_2\ : in STD_LOGIC;
-    ena : in STD_LOGIC;
     addra : in STD_LOGIC_VECTOR ( 11 downto 0 );
     addrb : in STD_LOGIC_VECTOR ( 11 downto 0 );
     dina : in STD_LOGIC_VECTOR ( 7 downto 0 );
@@ -3032,8 +3020,6 @@ entity DMEM_8192_blk_mem_gen_prim_width is
     wea : in STD_LOGIC_VECTOR ( 0 to 0 );
     web : in STD_LOGIC_VECTOR ( 0 to 0 )
   );
-  attribute ORIG_REF_NAME : string;
-  attribute ORIG_REF_NAME of DMEM_8192_blk_mem_gen_prim_width : entity is "blk_mem_gen_prim_width";
 end DMEM_8192_blk_mem_gen_prim_width;
 
 architecture STRUCTURE of DMEM_8192_blk_mem_gen_prim_width is
@@ -3049,7 +3035,6 @@ begin
       clka => clka,
       dina(7 downto 0) => dina(7 downto 0),
       dinb(7 downto 0) => dinb(7 downto 0),
-      ena => ena,
       wea(0) => wea(0),
       web(0) => web(0)
     );
@@ -3065,7 +3050,6 @@ entity \DMEM_8192_blk_mem_gen_prim_width__parameterized0\ is
     clka : in STD_LOGIC;
     ram_ena : in STD_LOGIC;
     ram_enb : in STD_LOGIC;
-    ena : in STD_LOGIC;
     addra : in STD_LOGIC_VECTOR ( 11 downto 0 );
     addrb : in STD_LOGIC_VECTOR ( 11 downto 0 );
     dina : in STD_LOGIC_VECTOR ( 7 downto 0 );
@@ -3088,7 +3072,6 @@ begin
       clka => clka,
       dina(7 downto 0) => dina(7 downto 0),
       dinb(7 downto 0) => dinb(7 downto 0),
-      ena => ena,
       ram_ena => ram_ena,
       ram_enb => ram_enb,
       wea(0) => wea(0),
@@ -3106,7 +3089,6 @@ entity \DMEM_8192_blk_mem_gen_prim_width__parameterized1\ is
     clka : in STD_LOGIC;
     \DEVICE_7SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram_1\ : in STD_LOGIC;
     \DEVICE_7SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram_2\ : in STD_LOGIC;
-    ena : in STD_LOGIC;
     addra : in STD_LOGIC_VECTOR ( 11 downto 0 );
     addrb : in STD_LOGIC_VECTOR ( 11 downto 0 );
     dina : in STD_LOGIC_VECTOR ( 7 downto 0 );
@@ -3131,7 +3113,6 @@ begin
       clka => clka,
       dina(7 downto 0) => dina(7 downto 0),
       dinb(7 downto 0) => dinb(7 downto 0),
-      ena => ena,
       wea(0) => wea(0),
       web(0) => web(0)
     );
@@ -3147,7 +3128,6 @@ entity \DMEM_8192_blk_mem_gen_prim_width__parameterized2\ is
     clka : in STD_LOGIC;
     ram_ena : in STD_LOGIC;
     ram_enb : in STD_LOGIC;
-    ena : in STD_LOGIC;
     addra : in STD_LOGIC_VECTOR ( 11 downto 0 );
     addrb : in STD_LOGIC_VECTOR ( 11 downto 0 );
     dina : in STD_LOGIC_VECTOR ( 7 downto 0 );
@@ -3170,7 +3150,6 @@ begin
       clka => clka,
       dina(7 downto 0) => dina(7 downto 0),
       dinb(7 downto 0) => dinb(7 downto 0),
-      ena => ena,
       ram_ena => ram_ena,
       ram_enb => ram_enb,
       wea(0) => wea(0),
@@ -3188,13 +3167,13 @@ entity \DMEM_8192_blk_mem_gen_prim_width__parameterized3\ is
     ena_0 : out STD_LOGIC;
     enb_0 : out STD_LOGIC;
     clka : in STD_LOGIC;
-    ena : in STD_LOGIC;
     addra : in STD_LOGIC_VECTOR ( 12 downto 0 );
     addrb : in STD_LOGIC_VECTOR ( 12 downto 0 );
     dina : in STD_LOGIC_VECTOR ( 7 downto 0 );
     dinb : in STD_LOGIC_VECTOR ( 7 downto 0 );
     wea : in STD_LOGIC_VECTOR ( 0 to 0 );
     web : in STD_LOGIC_VECTOR ( 0 to 0 );
+    ena : in STD_LOGIC;
     enb : in STD_LOGIC
   );
   attribute ORIG_REF_NAME : string;
@@ -3231,7 +3210,6 @@ entity \DMEM_8192_blk_mem_gen_prim_width__parameterized4\ is
     clka : in STD_LOGIC;
     ram_ena : in STD_LOGIC;
     ram_enb : in STD_LOGIC;
-    ena : in STD_LOGIC;
     addra : in STD_LOGIC_VECTOR ( 11 downto 0 );
     addrb : in STD_LOGIC_VECTOR ( 11 downto 0 );
     dina : in STD_LOGIC_VECTOR ( 7 downto 0 );
@@ -3254,7 +3232,6 @@ begin
       clka => clka,
       dina(7 downto 0) => dina(7 downto 0),
       dinb(7 downto 0) => dinb(7 downto 0),
-      ena => ena,
       ram_ena => ram_ena,
       ram_enb => ram_enb,
       wea(0) => wea(0),
@@ -3272,7 +3249,6 @@ entity \DMEM_8192_blk_mem_gen_prim_width__parameterized5\ is
     clka : in STD_LOGIC;
     \DEVICE_7SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram_1\ : in STD_LOGIC;
     \DEVICE_7SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram_2\ : in STD_LOGIC;
-    ena : in STD_LOGIC;
     addra : in STD_LOGIC_VECTOR ( 11 downto 0 );
     addrb : in STD_LOGIC_VECTOR ( 11 downto 0 );
     dina : in STD_LOGIC_VECTOR ( 7 downto 0 );
@@ -3297,7 +3273,6 @@ begin
       clka => clka,
       dina(7 downto 0) => dina(7 downto 0),
       dinb(7 downto 0) => dinb(7 downto 0),
-      ena => ena,
       wea(0) => wea(0),
       web(0) => web(0)
     );
@@ -3313,13 +3288,13 @@ entity \DMEM_8192_blk_mem_gen_prim_width__parameterized6\ is
     ram_ena : out STD_LOGIC;
     ram_enb : out STD_LOGIC;
     clka : in STD_LOGIC;
-    ena : in STD_LOGIC;
     addra : in STD_LOGIC_VECTOR ( 12 downto 0 );
     addrb : in STD_LOGIC_VECTOR ( 12 downto 0 );
     dina : in STD_LOGIC_VECTOR ( 7 downto 0 );
     dinb : in STD_LOGIC_VECTOR ( 7 downto 0 );
     wea : in STD_LOGIC_VECTOR ( 0 to 0 );
     web : in STD_LOGIC_VECTOR ( 0 to 0 );
+    ena : in STD_LOGIC;
     enb : in STD_LOGIC
   );
   attribute ORIG_REF_NAME : string;
@@ -3354,17 +3329,15 @@ entity DMEM_8192_blk_mem_gen_generic_cstr is
     douta : out STD_LOGIC_VECTOR ( 31 downto 0 );
     doutb : out STD_LOGIC_VECTOR ( 31 downto 0 );
     clka : in STD_LOGIC;
-    ena : in STD_LOGIC;
     addra : in STD_LOGIC_VECTOR ( 12 downto 0 );
     addrb : in STD_LOGIC_VECTOR ( 12 downto 0 );
     dina : in STD_LOGIC_VECTOR ( 31 downto 0 );
     dinb : in STD_LOGIC_VECTOR ( 31 downto 0 );
     wea : in STD_LOGIC_VECTOR ( 3 downto 0 );
     web : in STD_LOGIC_VECTOR ( 3 downto 0 );
+    ena : in STD_LOGIC;
     enb : in STD_LOGIC
   );
-  attribute ORIG_REF_NAME : string;
-  attribute ORIG_REF_NAME of DMEM_8192_blk_mem_gen_generic_cstr : entity is "blk_mem_gen_generic_cstr";
 end DMEM_8192_blk_mem_gen_generic_cstr;
 
 architecture STRUCTURE of DMEM_8192_blk_mem_gen_generic_cstr is
@@ -3626,7 +3599,6 @@ begin
       clka => clka,
       dina(7 downto 0) => dina(7 downto 0),
       dinb(7 downto 0) => dinb(7 downto 0),
-      ena => ena,
       wea(0) => wea(0),
       web(0) => web(0)
     );
@@ -3653,7 +3625,6 @@ begin
       clka => clka,
       dina(7 downto 0) => dina(7 downto 0),
       dinb(7 downto 0) => dinb(7 downto 0),
-      ena => ena,
       ram_ena => ram_ena,
       ram_enb => ram_enb,
       wea(0) => wea(0),
@@ -3684,7 +3655,6 @@ begin
       clka => clka,
       dina(7 downto 0) => dina(15 downto 8),
       dinb(7 downto 0) => dinb(15 downto 8),
-      ena => ena,
       wea(0) => wea(1),
       web(0) => web(1)
     );
@@ -3711,7 +3681,6 @@ begin
       clka => clka,
       dina(7 downto 0) => dina(15 downto 8),
       dinb(7 downto 0) => dinb(15 downto 8),
-      ena => ena,
       ram_ena => ram_ena,
       ram_enb => ram_enb,
       wea(0) => wea(1),
@@ -3770,7 +3739,6 @@ begin
       clka => clka,
       dina(7 downto 0) => dina(23 downto 16),
       dinb(7 downto 0) => dinb(23 downto 16),
-      ena => ena,
       ram_ena => ram_ena,
       ram_enb => ram_enb,
       wea(0) => wea(2),
@@ -3801,7 +3769,6 @@ begin
       clka => clka,
       dina(7 downto 0) => dina(31 downto 24),
       dinb(7 downto 0) => dinb(31 downto 24),
-      ena => ena,
       wea(0) => wea(3),
       web(0) => web(3)
     );
@@ -3845,17 +3812,15 @@ entity DMEM_8192_blk_mem_gen_top is
     douta : out STD_LOGIC_VECTOR ( 31 downto 0 );
     doutb : out STD_LOGIC_VECTOR ( 31 downto 0 );
     clka : in STD_LOGIC;
-    ena : in STD_LOGIC;
     addra : in STD_LOGIC_VECTOR ( 12 downto 0 );
     addrb : in STD_LOGIC_VECTOR ( 12 downto 0 );
     dina : in STD_LOGIC_VECTOR ( 31 downto 0 );
     dinb : in STD_LOGIC_VECTOR ( 31 downto 0 );
     wea : in STD_LOGIC_VECTOR ( 3 downto 0 );
     web : in STD_LOGIC_VECTOR ( 3 downto 0 );
+    ena : in STD_LOGIC;
     enb : in STD_LOGIC
   );
-  attribute ORIG_REF_NAME : string;
-  attribute ORIG_REF_NAME of DMEM_8192_blk_mem_gen_top : entity is "blk_mem_gen_top";
 end DMEM_8192_blk_mem_gen_top;
 
 architecture STRUCTURE of DMEM_8192_blk_mem_gen_top is
@@ -3884,17 +3849,15 @@ entity DMEM_8192_blk_mem_gen_v8_4_3_synth is
     douta : out STD_LOGIC_VECTOR ( 31 downto 0 );
     doutb : out STD_LOGIC_VECTOR ( 31 downto 0 );
     clka : in STD_LOGIC;
-    ena : in STD_LOGIC;
     addra : in STD_LOGIC_VECTOR ( 12 downto 0 );
     addrb : in STD_LOGIC_VECTOR ( 12 downto 0 );
     dina : in STD_LOGIC_VECTOR ( 31 downto 0 );
     dinb : in STD_LOGIC_VECTOR ( 31 downto 0 );
     wea : in STD_LOGIC_VECTOR ( 3 downto 0 );
     web : in STD_LOGIC_VECTOR ( 3 downto 0 );
+    ena : in STD_LOGIC;
     enb : in STD_LOGIC
   );
-  attribute ORIG_REF_NAME : string;
-  attribute ORIG_REF_NAME of DMEM_8192_blk_mem_gen_v8_4_3_synth : entity is "blk_mem_gen_v8_4_3_synth";
 end DMEM_8192_blk_mem_gen_v8_4_3_synth;
 
 architecture STRUCTURE of DMEM_8192_blk_mem_gen_v8_4_3_synth is
@@ -4043,7 +4006,7 @@ entity DMEM_8192_blk_mem_gen_v8_4_3 is
   attribute C_HAS_INJECTERR : integer;
   attribute C_HAS_INJECTERR of DMEM_8192_blk_mem_gen_v8_4_3 : entity is 0;
   attribute C_HAS_MEM_OUTPUT_REGS_A : integer;
-  attribute C_HAS_MEM_OUTPUT_REGS_A of DMEM_8192_blk_mem_gen_v8_4_3 : entity is 1;
+  attribute C_HAS_MEM_OUTPUT_REGS_A of DMEM_8192_blk_mem_gen_v8_4_3 : entity is 0;
   attribute C_HAS_MEM_OUTPUT_REGS_B : integer;
   attribute C_HAS_MEM_OUTPUT_REGS_B of DMEM_8192_blk_mem_gen_v8_4_3 : entity is 0;
   attribute C_HAS_MUX_OUTPUT_REGS_A : integer;
@@ -4134,8 +4097,6 @@ entity DMEM_8192_blk_mem_gen_v8_4_3 is
   attribute C_WRITE_WIDTH_B of DMEM_8192_blk_mem_gen_v8_4_3 : entity is 32;
   attribute C_XDEVICEFAMILY : string;
   attribute C_XDEVICEFAMILY of DMEM_8192_blk_mem_gen_v8_4_3 : entity is "artix7";
-  attribute ORIG_REF_NAME : string;
-  attribute ORIG_REF_NAME of DMEM_8192_blk_mem_gen_v8_4_3 : entity is "blk_mem_gen_v8_4_3";
   attribute downgradeipidentifiedwarnings : string;
   attribute downgradeipidentifiedwarnings of DMEM_8192_blk_mem_gen_v8_4_3 : entity is "yes";
 end DMEM_8192_blk_mem_gen_v8_4_3;
@@ -4352,7 +4313,7 @@ architecture STRUCTURE of DMEM_8192 is
   attribute C_HAS_INJECTERR : integer;
   attribute C_HAS_INJECTERR of U0 : label is 0;
   attribute C_HAS_MEM_OUTPUT_REGS_A : integer;
-  attribute C_HAS_MEM_OUTPUT_REGS_A of U0 : label is 1;
+  attribute C_HAS_MEM_OUTPUT_REGS_A of U0 : label is 0;
   attribute C_HAS_MEM_OUTPUT_REGS_B : integer;
   attribute C_HAS_MEM_OUTPUT_REGS_B of U0 : label is 0;
   attribute C_HAS_MUX_OUTPUT_REGS_A : integer;

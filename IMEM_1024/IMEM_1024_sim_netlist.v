@@ -3,8 +3,8 @@
 // Tool Version: Vivado v.2019.1 (win64) Build 2552052 Fri May 24 14:49:42 MDT 2019
 // Date        : Wed Nov 25 15:00:39 2026
 // Host        : HanXian running 64-bit major release  (build 9200)
-// Command     : write_verilog -force -mode funcsim
-//               c:/Apps/Work/FDU/Vivado/RISCV/RISCV.srcs/sources_1/ip/IMEM_1024B/IMEM_1024B_sim_netlist.v
+// Command     : write_verilog -force -mode funcsim -rename_top IMEM_1024 -prefix
+//               IMEM_1024_ IMEM_1024B_sim_netlist.v
 // Design      : IMEM_1024B
 // Purpose     : This verilog netlist is a functional simulation representation of the design and should not be modified
 //               or synthesized. This netlist cannot be used for SDF annotated simulation.
@@ -14,7 +14,7 @@
 
 (* CHECK_LICENSE_TYPE = "IMEM_1024B,blk_mem_gen_v8_4_3,{}" *) (* downgradeipidentifiedwarnings = "yes" *) (* x_core_info = "blk_mem_gen_v8_4_3,Vivado 2019.1" *) 
 (* NotValidForBitStream *)
-module IMEM_1024B
+module IMEM_1024
    (clka,
     ena,
     wea,
@@ -140,7 +140,7 @@ module IMEM_1024B
   (* C_WRITE_WIDTH_B = "32" *) 
   (* C_XDEVICEFAMILY = "artix7" *) 
   (* downgradeipidentifiedwarnings = "yes" *) 
-  IMEM_1024B_blk_mem_gen_v8_4_3 U0
+  IMEM_1024_blk_mem_gen_v8_4_3 U0
        (.addra(addra),
         .addrb(addrb),
         .clka(clka),
@@ -206,8 +206,7 @@ module IMEM_1024B
         .web(1'b0));
 endmodule
 
-(* ORIG_REF_NAME = "blk_mem_gen_generic_cstr" *) 
-module IMEM_1024B_blk_mem_gen_generic_cstr
+module IMEM_1024_blk_mem_gen_generic_cstr
    (doutb,
     clka,
     ena,
@@ -234,7 +233,7 @@ module IMEM_1024B_blk_mem_gen_generic_cstr
   wire enb;
   wire [0:0]wea;
 
-  IMEM_1024B_blk_mem_gen_prim_width \ramloop[0].ram.r 
+  IMEM_1024_blk_mem_gen_prim_width \ramloop[0].ram.r 
        (.addra(addra),
         .addrb(addrb),
         .clka(clka),
@@ -245,8 +244,7 @@ module IMEM_1024B_blk_mem_gen_generic_cstr
         .wea(wea));
 endmodule
 
-(* ORIG_REF_NAME = "blk_mem_gen_prim_width" *) 
-module IMEM_1024B_blk_mem_gen_prim_width
+module IMEM_1024_blk_mem_gen_prim_width
    (doutb,
     clka,
     ena,
@@ -273,7 +271,7 @@ module IMEM_1024B_blk_mem_gen_prim_width
   wire enb;
   wire [0:0]wea;
 
-  IMEM_1024B_blk_mem_gen_prim_wrapper \prim_noinit.ram 
+  IMEM_1024_blk_mem_gen_prim_wrapper \prim_noinit.ram 
        (.addra(addra),
         .addrb(addrb),
         .clka(clka),
@@ -284,8 +282,7 @@ module IMEM_1024B_blk_mem_gen_prim_width
         .wea(wea));
 endmodule
 
-(* ORIG_REF_NAME = "blk_mem_gen_prim_wrapper" *) 
-module IMEM_1024B_blk_mem_gen_prim_wrapper
+module IMEM_1024_blk_mem_gen_prim_wrapper
    (doutb,
     clka,
     ena,
@@ -536,8 +533,7 @@ module IMEM_1024B_blk_mem_gen_prim_wrapper
         .WEBWE({1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0}));
 endmodule
 
-(* ORIG_REF_NAME = "blk_mem_gen_top" *) 
-module IMEM_1024B_blk_mem_gen_top
+module IMEM_1024_blk_mem_gen_top
    (doutb,
     clka,
     ena,
@@ -564,7 +560,7 @@ module IMEM_1024B_blk_mem_gen_top
   wire enb;
   wire [0:0]wea;
 
-  IMEM_1024B_blk_mem_gen_generic_cstr \valid.cstr 
+  IMEM_1024_blk_mem_gen_generic_cstr \valid.cstr 
        (.addra(addra),
         .addrb(addrb),
         .clka(clka),
@@ -600,8 +596,8 @@ endmodule
 (* C_WEA_WIDTH = "1" *) (* C_WEB_WIDTH = "1" *) (* C_WRITE_DEPTH_A = "1024" *) 
 (* C_WRITE_DEPTH_B = "1024" *) (* C_WRITE_MODE_A = "NO_CHANGE" *) (* C_WRITE_MODE_B = "READ_FIRST" *) 
 (* C_WRITE_WIDTH_A = "32" *) (* C_WRITE_WIDTH_B = "32" *) (* C_XDEVICEFAMILY = "artix7" *) 
-(* ORIG_REF_NAME = "blk_mem_gen_v8_4_3" *) (* downgradeipidentifiedwarnings = "yes" *) 
-module IMEM_1024B_blk_mem_gen_v8_4_3
+(* downgradeipidentifiedwarnings = "yes" *) 
+module IMEM_1024_blk_mem_gen_v8_4_3
    (clka,
     rsta,
     ena,
@@ -849,7 +845,7 @@ module IMEM_1024B_blk_mem_gen_v8_4_3
   assign sbiterr = \<const0> ;
   GND GND
        (.G(\<const0> ));
-  IMEM_1024B_blk_mem_gen_v8_4_3_synth inst_blk_mem_gen
+  IMEM_1024_blk_mem_gen_v8_4_3_synth inst_blk_mem_gen
        (.addra(addra),
         .addrb(addrb),
         .clka(clka),
@@ -860,8 +856,7 @@ module IMEM_1024B_blk_mem_gen_v8_4_3
         .wea(wea));
 endmodule
 
-(* ORIG_REF_NAME = "blk_mem_gen_v8_4_3_synth" *) 
-module IMEM_1024B_blk_mem_gen_v8_4_3_synth
+module IMEM_1024_blk_mem_gen_v8_4_3_synth
    (doutb,
     clka,
     ena,
@@ -888,7 +883,7 @@ module IMEM_1024B_blk_mem_gen_v8_4_3_synth
   wire enb;
   wire [0:0]wea;
 
-  IMEM_1024B_blk_mem_gen_top \gnbram.gnativebmg.native_blk_mem_gen 
+  IMEM_1024_blk_mem_gen_top \gnbram.gnativebmg.native_blk_mem_gen 
        (.addra(addra),
         .addrb(addrb),
         .clka(clka),

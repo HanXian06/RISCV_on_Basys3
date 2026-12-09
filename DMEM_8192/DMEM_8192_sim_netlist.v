@@ -1,10 +1,10 @@
 // Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
 // --------------------------------------------------------------------------------
 // Tool Version: Vivado v.2019.1 (win64) Build 2552052 Fri May 24 14:49:42 MDT 2019
-// Date        : Sat Nov 28 20:15:11 2026
+// Date        : Sat Nov 28 20:15:10 2026
 // Host        : HanXian running 64-bit major release  (build 9200)
-// Command     : write_verilog -force -mode funcsim
-//               C:/Apps/Work/FDU/Vivado/RISCV/RISCV.srcs/sources_1/ip/DMEM_8192/DMEM_8192_sim_netlist.v
+// Command     : write_verilog -force -mode funcsim -rename_top DMEM_8192 -prefix
+//               DMEM_8192_ DMEM_8192_sim_netlist.v
 // Design      : DMEM_8192
 // Purpose     : This verilog netlist is a functional simulation representation of the design and should not be modified
 //               or synthesized. This netlist cannot be used for SDF annotated simulation.
@@ -214,7 +214,6 @@ module DMEM_8192
         .web(web));
 endmodule
 
-(* ORIG_REF_NAME = "blk_mem_gen_generic_cstr" *) 
 module DMEM_8192_blk_mem_gen_generic_cstr
    (douta,
     doutb,
@@ -497,7 +496,6 @@ module DMEM_8192_blk_mem_gen_generic_cstr
         .web(web[3]));
 endmodule
 
-(* ORIG_REF_NAME = "blk_mem_gen_mux" *) 
 module DMEM_8192_blk_mem_gen_mux
    (douta,
     addra,
@@ -1127,7 +1125,6 @@ module DMEM_8192_blk_mem_gen_mux__parameterized0
         .R(1'b0));
 endmodule
 
-(* ORIG_REF_NAME = "blk_mem_gen_prim_width" *) 
 module DMEM_8192_blk_mem_gen_prim_width
    (\DEVICE_7SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram ,
     \DEVICE_7SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram_0 ,
@@ -1551,7 +1548,6 @@ module DMEM_8192_blk_mem_gen_prim_width__parameterized6
         .web(web));
 endmodule
 
-(* ORIG_REF_NAME = "blk_mem_gen_prim_wrapper" *) 
 module DMEM_8192_blk_mem_gen_prim_wrapper
    (\DEVICE_7SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram_0 ,
     \DEVICE_7SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram_1 ,
@@ -3675,7 +3671,6 @@ module DMEM_8192_blk_mem_gen_prim_wrapper__parameterized6
         .O(ram_enb));
 endmodule
 
-(* ORIG_REF_NAME = "blk_mem_gen_top" *) 
 module DMEM_8192_blk_mem_gen_top
    (douta,
     doutb,
@@ -3751,7 +3746,7 @@ endmodule
 (* C_WEA_WIDTH = "4" *) (* C_WEB_WIDTH = "4" *) (* C_WRITE_DEPTH_A = "8192" *) 
 (* C_WRITE_DEPTH_B = "8192" *) (* C_WRITE_MODE_A = "WRITE_FIRST" *) (* C_WRITE_MODE_B = "WRITE_FIRST" *) 
 (* C_WRITE_WIDTH_A = "32" *) (* C_WRITE_WIDTH_B = "32" *) (* C_XDEVICEFAMILY = "artix7" *) 
-(* ORIG_REF_NAME = "blk_mem_gen_v8_4_3" *) (* downgradeipidentifiedwarnings = "yes" *) 
+(* downgradeipidentifiedwarnings = "yes" *) 
 module DMEM_8192_blk_mem_gen_v8_4_3
    (clka,
     rsta,
@@ -3991,7 +3986,6 @@ module DMEM_8192_blk_mem_gen_v8_4_3
         .web(web));
 endmodule
 
-(* ORIG_REF_NAME = "blk_mem_gen_v8_4_3_synth" *) 
 module DMEM_8192_blk_mem_gen_v8_4_3_synth
    (douta,
     doutb,

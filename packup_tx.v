@@ -1,9 +1,6 @@
 `timescale 1ns / 1ps
 
-module packup_tx #(
-    parameter CLK = 100_000_000,
-    parameter BAUD = 1_000_000                 // 串口位时序由UART_TX处理
-)(
+module packup_tx (
     input         clk,
     input         rst,
     input         run_finish,
