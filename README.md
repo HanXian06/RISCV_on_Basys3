@@ -5,6 +5,20 @@
 
 上传后请维护者按时间倒序修改README，说明本次维护更新内容以及项目开展情况；各Branch的README不做要求（如果你没有时间的话）。
 
+## 12/10 修改：陈珂乐
+上传IMEM、DMEM扩容后的版本，代码中出现的地址、计数等已进行位宽匹配。同时附上xdc约束文件。
+综合后布局布线，需在Tcl中输入以下命令：
+```Tcl
+set_property STEPS.PHYS_OPT_DESIGN.IS_ENABLED true [get_runs impl_1]
+set_property STEPS.PHYS_OPT_DESIGN.ARGS.DIRECTIVE Explore [get_runs impl_1]
+```
+```Tcl
+set_property STEPS.POST_ROUTE_PHYS_OPT_DESIGN.IS_ENABLED true [get_runs impl_1]
+set_property STEPS.POST_ROUTE_PHYS_OPT_DESIGN.ARGS.DIRECTIVE Explore [get_runs impl_1]
+```
+以上分别为布局后优化和布线后优化。进行后可以保证当前架构时序收敛，不运行则会出现建立时间违例。
+建议当前版本作为第一阶段开发后的存档，后续功能拓展，我建议新开branch进行更新，不破坏当前main分支已验证的内容。
+
 ## 12/8 修改：陈珂乐
 当前main分支已更新为联调后整体内容，有模块的更新，尚未把各模块更新上传至其他branch，请注意。XDC约束、桥连程序等尚未上传。
 同时，当前版本存在WNS -4.385ns, TNS -463.306ns, 154个测试点失败，需要进行修复。
