@@ -32,7 +32,7 @@ module IF(
     // 写入IMEM信号
     input wea,                      // 写使能
     input [31:0] write_inst,        // 写入指令
-    input [9:0] write_addr,         // 写入地址
+    input [14:0] write_addr,         // 写入地址
     // IF输出信号   
     output reg [31:0] pc_ID,        // IF -> ID 流水线寄存器
     output [31:0] inst_ID           // IF -> ID 流水线寄存器
@@ -41,7 +41,7 @@ module IF(
     localparam NOP = 32'h0000_0013; // addi x0 x0 0，用于清空当前指令
 
     wire load;
-    wire [9:0] inst_addr;
+    wire [14:0] inst_addr;
     wire [31:0] inst_temp;
     wire enb;
     wire [31:0] pc_reg;
@@ -53,8 +53,8 @@ module IF(
     assign enb = ~rst & ~wea & ~stop_call;                      // IMEM读取使能
     assign load_addr = ALU_shortcut;                            // PC加载shortcut，直接在EX阶段确认跳转
 
-    // 调用BRAM IP生成IMEM（深度1024）
-    IMEM_1024 U_IMEM (
+    // 调用BRAM IP生成IMEM
+    IMEM U_IMEM (
         .clka(clk),
         .addra(write_addr),
         .ena(wea),

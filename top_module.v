@@ -15,16 +15,16 @@ module top_module #(
     wire       tx_valid;
     wire       tx_ready;
 
-    wire [9:0]  addr_imem;
-    wire [12:0] addr_dmem;
+    wire [14:0]  addr_imem;
+    wire [14:0] addr_dmem;
     wire [31:0] data_mem;
     wire        wr_imem;
     wire        wr_dmem;
     wire        reset_cmd;
     wire        run_cmd;
     wire        read_req;
-    wire [12:0] read_addr;
-    wire [13:0] read_count;
+    wire [14:0] read_addr;
+    wire [15:0] read_count;
 
     reg         cpu_running;
     wire        session_rst;
@@ -32,7 +32,7 @@ module top_module #(
     wire        load_dmem;
     wire        dump_dmem_en;
     wire [3:0]  dump_dmem_we;
-    wire [12:0] dump_dmem_addr;
+    wire [14:0] dump_dmem_addr;
     wire [31:0] dmem_read_data;
 
     // Hold the CPU in reset while the host preloads IMEM and DMEM.
