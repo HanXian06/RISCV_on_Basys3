@@ -54,20 +54,23 @@
 // (in parentheses) to your own signal names.
 
 //----------- Begin Cut here for INSTANTIATION Template ---// INST_TAG
-IMEM_1024 your_instance_name (
+DMEM your_instance_name (
   .clka(clka),    // input wire clka
   .ena(ena),      // input wire ena
-  .wea(wea),      // input wire [0 : 0] wea
-  .addra(addra),  // input wire [9 : 0] addra
+  .wea(wea),      // input wire [3 : 0] wea
+  .addra(addra),  // input wire [14 : 0] addra
   .dina(dina),    // input wire [31 : 0] dina
+  .douta(douta),  // output wire [31 : 0] douta
   .clkb(clkb),    // input wire clkb
   .enb(enb),      // input wire enb
-  .addrb(addrb),  // input wire [9 : 0] addrb
+  .web(web),      // input wire [3 : 0] web
+  .addrb(addrb),  // input wire [14 : 0] addrb
+  .dinb(dinb),    // input wire [31 : 0] dinb
   .doutb(doutb)  // output wire [31 : 0] doutb
 );
 // INST_TAG_END ------ End INSTANTIATION Template ---------
 
-// You must compile the wrapper file IMEM_1024.v when simulating
-// the core, IMEM_1024. When compiling the wrapper file, be sure to
+// You must compile the wrapper file DMEM.v when simulating
+// the core, DMEM. When compiling the wrapper file, be sure to
 // reference the Verilog simulation library.
 

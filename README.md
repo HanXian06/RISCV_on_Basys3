@@ -5,6 +5,20 @@
 
 上传后请维护者按时间倒序修改README，说明本次维护更新内容以及项目开展情况；各Branch的README不做要求（如果你没有时间的话）。
 
+## 12/10 修改：陈珂乐
+上传IMEM、DMEM扩容后的版本，代码中出现的地址、计数等已进行位宽匹配。同时附上xdc约束文件。
+综合后布局布线，需在Tcl中输入以下命令：
+```Tcl
+set_property STEPS.PHYS_OPT_DESIGN.IS_ENABLED true [get_runs impl_1]
+set_property STEPS.PHYS_OPT_DESIGN.ARGS.DIRECTIVE Explore [get_runs impl_1]
+```
+```Tcl
+set_property STEPS.POST_ROUTE_PHYS_OPT_DESIGN.IS_ENABLED true [get_runs impl_1]
+set_property STEPS.POST_ROUTE_PHYS_OPT_DESIGN.ARGS.DIRECTIVE Explore [get_runs impl_1]
+```
+以上分别为布局后优化和布线后优化。进行后可以保证当前架构时序收敛，不运行则会出现建立时间违例。
+建议当前版本作为第一阶段开发后的存档，后续功能拓展，我建议新开branch进行更新，不破坏当前main分支已验证的内容。
+
 ## 12/9 修改：陈珂乐
 整体代码组织优化后的完整第一版内容，包括简化串口参数后的UART桥接程序，重generate后的BRAM（防止综合器报错），优化后的top_module（将cpu单独为模块拎出），删去了packup_tx中无效的参数，以及将CLK，BAUD参数调整放至top模块。不涉及具体逻辑结构优化。
 

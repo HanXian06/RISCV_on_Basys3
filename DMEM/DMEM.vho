@@ -52,18 +52,18 @@
 -- The following code must appear in the VHDL architecture header.
 
 ------------- Begin Cut here for COMPONENT Declaration ------ COMP_TAG
-COMPONENT DMEM_8192
+COMPONENT DMEM
   PORT (
     clka : IN STD_LOGIC;
     ena : IN STD_LOGIC;
     wea : IN STD_LOGIC_VECTOR(3 DOWNTO 0);
-    addra : IN STD_LOGIC_VECTOR(12 DOWNTO 0);
+    addra : IN STD_LOGIC_VECTOR(14 DOWNTO 0);
     dina : IN STD_LOGIC_VECTOR(31 DOWNTO 0);
     douta : OUT STD_LOGIC_VECTOR(31 DOWNTO 0);
     clkb : IN STD_LOGIC;
     enb : IN STD_LOGIC;
     web : IN STD_LOGIC_VECTOR(3 DOWNTO 0);
-    addrb : IN STD_LOGIC_VECTOR(12 DOWNTO 0);
+    addrb : IN STD_LOGIC_VECTOR(14 DOWNTO 0);
     dinb : IN STD_LOGIC_VECTOR(31 DOWNTO 0);
     doutb : OUT STD_LOGIC_VECTOR(31 DOWNTO 0)
   );
@@ -74,7 +74,7 @@ END COMPONENT;
 -- body. Substitute your own instance name and net names.
 
 ------------- Begin Cut here for INSTANTIATION Template ----- INST_TAG
-your_instance_name : DMEM_8192
+your_instance_name : DMEM
   PORT MAP (
     clka => clka,
     ena => ena,
@@ -91,7 +91,7 @@ your_instance_name : DMEM_8192
   );
 -- INST_TAG_END ------ End INSTANTIATION Template ---------
 
--- You must compile the wrapper file DMEM_8192.vhd when simulating
--- the core, DMEM_8192. When compiling the wrapper file, be sure to
+-- You must compile the wrapper file DMEM.vhd when simulating
+-- the core, DMEM. When compiling the wrapper file, be sure to
 -- reference the VHDL simulation library.
 

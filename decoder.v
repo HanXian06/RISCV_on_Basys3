@@ -243,7 +243,7 @@ module decoder(
     assign load_bubble_flag = (ex_load_flag&((id_users1_flag&exrd_match_idrs1)|(id_users2_flag&exrd_match_idrs2)))|
                               (load_flag   &((id_users1_flag&mard_match_idrs1)|(id_users2_flag&mard_match_idrs2)));
 
-    assign pc_stop = load_bubble_flag & ~adv_address_sel;
+    assign pc_stop = load_bubble_flag;
 
     always@(posedge clk or posedge reset)begin
         if(reset)

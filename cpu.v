@@ -23,11 +23,11 @@ module cpu (
     input         clk,
     input         rst,
     input         imem_we,
-    input  [9:0]  imem_write_addr,
+    input  [14:0]  imem_write_addr,
     input  [31:0] imem_write_data,
     input         dmem_en,
     input  [3:0]  dmem_we,
-    input  [12:0] dmem_addr,
+    input  [14:0] dmem_addr,
     input  [31:0] dmem_write_data,
     output [31:0] dmem_read_data,
     output run_finish
@@ -47,7 +47,7 @@ module cpu (
     wire [9:0] alu_sel_ex;
     wire [3:0] store_width_ma;
     wire [2:0] load_funct3_ma;
-    assign run_finish = (&pc_ma[11:2]);  
+    assign run_finish = (pc_ma == 32'h0001_FFFC);
 
     // ID captures reads on the same edge that the register file commits WB.
     wire bypass_rs1_id;

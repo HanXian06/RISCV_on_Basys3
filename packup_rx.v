@@ -3,14 +3,14 @@ module packup_rx(
     input rst,
     input rx_valid,
     input [7:0] data,//provided by uart_rx
-    output reg [9:0] addr_imem,
-    output reg [12:0] addr_dmem,
+    output reg [14:0] addr_imem,
+    output reg [14:0] addr_dmem,
     output reg [31:0] data_mem,
     output reg wr_imem, wr_dmem,
     output reg reset_cmd, run_cmd,
     output reg read_req,
-    output reg [12:0] read_addr,
-    output reg [13:0] read_count
+    output reg [14:0] read_addr,
+    output reg [15:0] read_count
 );
 reg [2:0] state;
 localparam IDLE = 3'd0, CMD = 3'd1, ADDR = 3'd2, DATA = 3'd3, CHECK = 3'd4;
@@ -52,16 +52,16 @@ always@(posedge clk or posedge rst)begin
         cmd <= 8'd0;
         checksum <= 8'd0;
         byte_cnt <= 3'd0;
-        addr_imem <= 10'd0;
-        addr_dmem <= 13'd0;
+        addr_imem <= 15'd0;
+        addr_dmem <= 15'd0;
         data_mem <= 32'd0;
         wr_imem <= 1'b0;
         wr_dmem <= 1'b0;
         reset_cmd <= 1'b0;
         run_cmd <= 1'b0;
         read_req <= 1'b0;
-        read_addr <= 13'd0;
-        read_count <= 14'd0;
+        read_addr <= 15'd0;
+        read_count <= 16'd0;
         addr_i_d_r <= 16'd0;
         read_count_pre <= 16'd0;
         count_hi_nz <= 1'b0;
@@ -102,15 +102,15 @@ always@(posedge clk or posedge rst)begin
             byte_cnt <= 3'd0;
             case(cmd)
             CMD_IMEM: begin
-                if((checksum == data)&&(addr_i_d_r[15:10] == 6'd0))begin
+                if((checksum == data)&&(addr_i_d_r[15] == 1'd0))begin
                     wr_imem <= 1'b1;
-                    addr_imem <= addr_i_d_r[9:0];
+                    addr_imem <= addr_i_d_r[14:0];
                 end
             end
             CMD_DMEM: begin
-                if((checksum == data)&&(addr_i_d_r[15:13] == 3'd0))begin
+                if((checksum == data)&&(addr_i_d_r < 16'd18432))begin
                     wr_dmem <= 1'b1;
-                    addr_dmem <= addr_i_d_r[12:0];
+                    addr_dmem <= addr_i_d_r[14:0];
                 end
             end
             CMD_RESET: begin
@@ -120,10 +120,10 @@ always@(posedge clk or posedge rst)begin
                 if((data_mem == 32'd0)&&(addr_i_d_r == 16'd0)&&(checksum == data)) run_cmd <= 1'b1;
             end
             CMD_READ: begin
-                if((checksum == data)&&(addr_i_d_r[15:13] == 3'd0)&&(count_hi_nz == 1'b0)&&(read_count_pre != 16'd0)&&(read_count_pre <= (16'd8192 - addr_i_d_r[12:0])))begin
+                if((checksum == data)&&(addr_i_d_r < 16'd18432)&&(count_hi_nz == 1'b0)&&(read_count_pre != 16'd0)&&(read_count_pre <= (16'd18432 - addr_i_d_r)))begin
                     read_req <= 1'b1;
-                    read_addr <= addr_i_d_r[12:0];
-                    read_count <= read_count_pre[13:0];
+                    read_addr <= addr_i_d_r[14:0];
+                    read_count <= read_count_pre;
                 end
             end
             endcase
