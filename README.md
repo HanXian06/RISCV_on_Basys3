@@ -5,6 +5,53 @@
 
 上传后请维护者按时间倒序修改README，说明本次维护更新内容以及项目开展情况；各Branch的README不做要求（如果你没有时间的话）。
 
+## 12/13 修改：陈珂乐
+最终Controller模块已上传，用于连接CPU、UART_RX、UART_TX模块，功能类似于原v1的packup_rx和packup_tx模块。详细接口约定、功能等见模块注释，这里对收发数据格式约定进行阐述：
+
+一帧固定 8Byte：AA AA | CMD | D0 D1 D2 D3 | SUM8
+
+其中双AA为帧头，CMD为命令字节，D0-D3为数据字节，SUM8为校验字节（CMD+D0+D1+D2+D3的和取低8位）
+
+CMD约定如下：
+1. CMD 的高 4bit 表示位置，低 4bit 表示指令类型，即 {位置[3:0], 类型[3:0]}
+2. 接收时位置表示电脑端来源，发送时位置表示电脑端接收目标，即收发格式一致
+3. 位置：0=默认程序流，2=Sys，3=IO INPUT，4=Memory
+4. 类型：0=传输完成，1=启动进程，2=选择新程序，4=关机，8=数据，A=地址
+5. 接收方向：Sys 只接受类型 1/2/4，IO 和默认程序流只接受 8/0，Memory 只接受 A/8/0
+
+以下为有效指令表：
+```Verilog
+    assign command_valid = (command_buf == 8'h21) || (command_buf == 8'h22) ||
+                           (command_buf == 8'h24) ||                            // Sys：启动、选择新程序、关机
+
+                           (command_buf == 8'h38) || (command_buf == 8'h30) ||  // IO：数据、完成
+
+                           (command_buf == 8'h08) || (command_buf == 8'h00) ||  // 默认程序流：数据、完成
+
+                           (command_buf == 8'h4A) || (command_buf == 8'h48) ||
+                           (command_buf == 8'h40);                              // Memory：地址、数据、完成
+```
+
+同时，模块有8个中断信号作为输出，且只拉高一拍，保存中断信号需要CPU中自行寄存。中断信号如下：
+```Verilog
+    output reg        irq_sys,            // INPUT 种类1：收到系统控制指令，读取 command_type 和 data_out
+    output reg        irq_input_word,     // INPUT 种类2：收到一个输入 word，读取 data_out
+    output reg        irq_input_done,     // INPUT 种类2：收到完成帧，表示这一轮输入结束
+    output reg        irq_program_word,   // INPUT 种类3：收到一个程序 word，读取 data_out
+    output reg        irq_program_done,   // INPUT 种类3：收到完成帧，表示这一轮程序传输结束
+    output reg        irq_mem_addr,       // Memory：收到地址帧，data_out 就是对方发来的完整地址
+    output reg        irq_mem_word,       // Memory：收到一个数据 word，读取 data_out
+    output reg        irq_mem_done,       // Memory：收到完成帧，表示这一轮内存传输结束
+```
+
+对于CPU写回电脑端IO/Memory，信号优先级为：writeback_en > writeback_finish > writeback_sel[1:0]，其中finish为0时保持写入，sel的高位表示位置（IO/Memory），低位表示数据内容（地址/数据）
+
+当finish为1时，写入完成，只检查sel高位，即CMD编码为30/40，表示连续数据流发送完成
+
+数据的收发皆通过UART_RX和UART_TX模块进行，8N1数据格式
+
+
+
 ## 12/11 修改：陈珂乐
 新建RISCV_v2分支，用于第二版本的开发。暂时不将第一版文件整体迁移，其中部分内容会产生冲突（如我新生成的MEM和原IMEM、DMEM冲突）
 同时向RISCV_v2分支中上传了合并后的128KiB MEM，采用真双端，其中A端口给IF取指用，wea需常为0，禁止写入。
