@@ -1,23 +1,4 @@
 `timescale 1ns / 1ps
-//////////////////////////////////////////////////////////////////////////////////
-// Company: 
-// Engineer: 
-// 
-// Create Date: 2026/12/11 21:01:51
-// Design Name: 
-// Module Name: Controller
-// Project Name: 
-// Target Devices: 
-// Tool Versions: 
-// Description: 
-// 
-// Dependencies: 
-// 
-// Revision:
-// Revision 0.01 - File Created
-// Additional Comments:
-// 
-//////////////////////////////////////////////////////////////////////////////////
 
 /*===================== 模块作用与连接 =====================*/
 // 电脑软件先判断输入属于 Sys、IO、Memory 还是默认程序流，再按格式打包。
@@ -38,7 +19,7 @@
 // 位置：0=默认程序流，2=Sys，3=IO INPUT，4=Memory。
 // 类型：0=传输完成，1=启动进程，2=选择新程序，4=关机，8=数据，A=地址。
 // 接收方向：Sys 只接受类型 1/2/4，IO 和默认程序流只接受 8/0，Memory 只接受 A/8/0。
-// CPU 写回只使用 IO/Memory 的地址帧和数据帧，具体由 writeback_sel 选择，见接口注释。
+// CPU 写回可发送 IO/Memory 的地址帧、数据帧和完成帧，由 writeback_sel 和 writeback_finish 选择。
 
 // 四个数据字节按低字节到高字节发送：D0 放到 data_out[7:0]，D3 放到 [31:24]。
 // 例如依次收到 78 56 34 12，最后交出的 word 就是 32'h1234_5678。
@@ -75,11 +56,13 @@ module Controller (
     output reg        frame_error,        // 校验错、位置/类型不支持或完成帧数据非零时，拉高一拍
 
     // CPU 写回接口：只在 writeback_en 和 writeback_ready 同时为 1 的上升沿接收一次请求。
-    // CPU 应保持使能、选择信号和数据，直到请求被接收；之后即可撤销使能或准备下一份数据。
+    // CPU 应保持使能、完成标志、选择信号和数据，直到请求被接收；之后即可撤销使能或准备下一份数据。
     // 若忙时只给一个时钟的使能脉冲，本模块不会保存它，CPU 需等 ready 后再提交。
-    input             writeback_en,       // CPU 请求发回一个 word，接收一次请求就发送一帧
+    // writeback_finish 是 CPU 给出的整段传输结束标志；writeback_done 只表示当前这一帧发完。
+    input             writeback_en,       // CPU 提交一次发送请求，接收一次请求就发送一帧
+    input             writeback_finish,   // 0=继续发地址或数据；1=发完成帧，优先于 writeback_sel 的低位
     input      [1:0]  writeback_sel,      // 高位：0=IO、1=Memory；低位：0=地址、1=数据
-    input      [31:0] writeback_data,     // 仅接收完整字输入，在接受请求时需锁存，发送途中可与 CPU 输入脱离
+    input      [31:0] writeback_data,     // 地址或数据 word，接受请求时锁存；完成帧不使用此输入，四字节全部发 0
     output            writeback_ready,    // 为 1 表示可以接收下一份写回请求，复位和发送期间为 0
     output reg        writeback_done,     // 最后一个校验字节交给 UART_TX，且它恢复空闲后，拉高一拍
 
@@ -233,10 +216,12 @@ module Controller (
     end
 
     /*===================== CPU 写回打包 =====================*/
-    // writeback_sel 到 CMD 的对应关系：
+    // writeback_finish 为 0 时，writeback_sel 到 CMD 的对应关系：
     // 00 -> 3A：写回 IO 地址；01 -> 38：写回 IO 数据；
     // 10 -> 4A：写回 Memory 地址；11 -> 48：写回 Memory 数据。
-    // 两位信号只表示这四种情况，一次请求只发一帧，不额外发送“传输完成”帧。
+    // writeback_finish 为 1 时，优先发送完成帧：sel 高位为 0 发 30，为 1 发 40。
+    // 此时 sel 低位和 writeback_data 都不使用，四个数据字节固定为 0，沿用接收方向的结束约定。
+    // 无论是哪种帧，都要有 writeback_en 才提交；finish 单独拉高不会发帧，一次请求仍只发一帧。
     localparam [1:0] TX_IDLE = 2'd0, TX_SEND = 2'd1, TX_DRAIN = 2'd2;
     reg [1:0] tx_state, tx_next_state;
     reg [2:0] tx_byte_cnt;                 // 八个字节依次编号 0~7，只有 UART 接收后才加一
@@ -245,9 +230,10 @@ module Controller (
     reg [7:0] tx_checksum;                 // 只累加真正交给 UART 的 CMD 和四个数据字节
     wire [7:0] writeback_command;
 
-    // 高位选目标，低位选类型。IO 的位置编码是 3，Memory 是 4；地址类型是 A，数据类型是 8。
+    // 先看是否结束：结束就把类型设为 0；否则再按 sel 低位选择地址 A 或数据 8。
+    // 目标位置始终由 sel 高位决定，IO 是 3，Memory 是 4。
     assign writeback_command = {writeback_sel[1] ? 4'h4 : 4'h3,
-                                writeback_sel[0] ? 4'h8 : 4'hA};
+                                writeback_finish ? 4'h0 : (writeback_sel[0] ? 4'h8 : 4'hA)};
     assign writeback_ready = ~rst & (tx_state == TX_IDLE);
     assign tx_valid = ~rst & (tx_state == TX_SEND);
 
@@ -295,7 +281,8 @@ module Controller (
                 TX_IDLE: begin
                     if (writeback_en) begin // 此时 writeback_ready 为 1，CPU 的请求被接收
                         tx_command_buf <= writeback_command;
-                        tx_word_buf <= writeback_data;
+                        // 接受请求时就把 finish 的结果锁存进 CMD 和 word，发送途中不再看 CPU 的 finish。
+                        tx_word_buf <= writeback_finish ? 32'd0 : writeback_data;
                         tx_byte_cnt <= 3'd0;
                         tx_checksum <= 8'd0;
                     end
@@ -319,5 +306,4 @@ module Controller (
             endcase
         end
     end
-
 endmodule
