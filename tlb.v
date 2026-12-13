@@ -5,13 +5,19 @@ module tlb #(
     //global signals
     input clk,
     input rst,
-    //signals for hit
-    input [19:0] vpn,
+    //signals for hit(MA)
+    input [19:0] vpn_ma,
     input [4:0] asid,
     input w_r, //indicate whether read or write, 1 for write
-    output reg [4:0] ppn,
-    output reg hit,
-    output reg [2:0] stop_hit,
+    output reg [4:0] ppn_ma,
+    output reg hit_ma,
+    output reg [2:0] stop_hit_ma,
+    //signals for hit(PC)
+    input [19:0] vpn_pc,
+    output reg [4:0] ppn_pc,
+    output reg hit_pc,
+    output reg miss_pc,
+    output reg invalid_pc,
     //signals for write
     input [31:0] tlb_new,
     input [1:0] w_mode,
@@ -24,14 +30,14 @@ localparam [AGE_W-1:0] AGE_MAX = FIFO_DEPTH - 1; //the oldest age a live entry c
 localparam [AGE_W-1:0] AGE_EMPTY = FIFO_DEPTH;   //one step above AGE_MAX, marks a slot never filled
 reg [AGE_W-1:0] age [TLB_SIZE-1:OS_SIZE]; //only the FIFO_DEPTH slots use
 reg [31:0] tlb [TLB_SIZE-1:0];
-reg [31:0] tlb_to_be_checked;
-reg hit_to_be_checked;
-reg [AGE_W-1:0] best_age;
+reg [31:0] tlb_to_be_checked,tlb_to_be_checked2;
+reg hit_to_be_checked,hit_to_be_checked2;
+reg [AGE_W-1:0] best_age,best_age2;
 localparam TLB_W = $clog2(TLB_SIZE+1);
-reg [TLB_W-1:0] hit_index;
-localparam stop_hit_valid = 3'b001, stop_hit_vpn = 3'b010, stop_hit_ro = 3'b100, stop_hit_none = 3'b000;
+reg [TLB_W-1:0] hit_index,hit_index2;
+localparam stop_hit_ma_valid = 3'b001, stop_hit_ma_vpn = 3'b010, stop_hit_ma_ro = 3'b100, stop_hit_ma_none = 3'b000;
 localparam w_mode_none = 2'b00, w_mode_valid = 2'b01, w_mode_ro = 2'b10, w_mode_substitude = 2'b11;
-integer i;
+integer i,i2;
 
 //look up: scan the whole table, match asid and vpn first
 //a deleted entry is not free space, so a later fill can land on another slot and leave two
@@ -39,13 +45,14 @@ integer i;
 //order alone. the two rules below make the choice independent of slot order:
 //  1 a live copy beats a deleted one
 //  2 among copies with the same valid bit the younger age wins
+//ma
 always @(*) begin
     tlb_to_be_checked = 32'd0;
     hit_to_be_checked = 1'b0;
     hit_index = 0;
     best_age = {AGE_W{1'b1}};
     for(i = 0; i < TLB_SIZE; i = i + 1) begin
-        if((tlb[i][30:26] == asid)&&(tlb[i][25:6] == vpn)&&((i < OS_SIZE)||(age[i] != AGE_EMPTY))) begin
+        if((tlb[i][30:26] == asid)&&(tlb[i][25:6] == vpn_ma)&&((i < OS_SIZE)||(age[i] != AGE_EMPTY))) begin
             if(!hit_to_be_checked) begin
                 tlb_to_be_checked = tlb[i];
                 hit_to_be_checked = 1'b1;
@@ -72,21 +79,70 @@ end
 
 //output: three kinds of stop
 always @(*) begin
-    ppn = 5'd0;
-    hit = 1'b0;
-    stop_hit = stop_hit_none;
+    ppn_ma = 5'd0;
+    hit_ma = 1'b0;
+    stop_hit_ma = stop_hit_ma_none;
     if(!hit_to_be_checked) begin
-        stop_hit = stop_hit_vpn;
+        stop_hit_ma = stop_hit_ma_vpn;
     end
     else if(!tlb_to_be_checked[31]) begin
-        stop_hit = stop_hit_valid;
+        stop_hit_ma = stop_hit_ma_valid;
     end
     else if(w_r&&tlb_to_be_checked[0]) begin //write to a read-only page
-        stop_hit = stop_hit_ro;
+        stop_hit_ma = stop_hit_ma_ro;
     end
     else begin
-        hit = 1'b1;
-        ppn = tlb_to_be_checked[5:1];
+        hit_ma = 1'b1;
+        ppn_ma = tlb_to_be_checked[5:1];
+    end
+end
+//pc
+always @(*) begin
+    tlb_to_be_checked2 = 32'd0;
+    hit_to_be_checked2 = 1'b0;
+    hit_index2 = 0;
+    best_age2 = {AGE_W{1'b1}};
+    for(i2 = 0; i2 < TLB_SIZE; i2 = i2 + 1) begin
+        if((tlb[i2][30:26] == asid)&&(tlb[i2][25:6] == vpn_pc)&&((i2 < OS_SIZE)||(age[i2] != AGE_EMPTY))) begin
+            if(!hit_to_be_checked2) begin
+                tlb_to_be_checked2 = tlb[i2];
+                hit_to_be_checked2 = 1'b1;
+                hit_index2 = i2[TLB_W-1:0];
+                if(i2 >= OS_SIZE) begin
+                    best_age2 = age[i2];
+                end
+            end
+            else if((tlb[i2][31])&&(!tlb_to_be_checked2[31])) begin
+                tlb_to_be_checked2 = tlb[i2];
+                hit_index2 = i2[TLB_W-1:0];
+                if(i2 >= OS_SIZE) begin
+                    best_age2 = age[i2];
+                end
+            end
+            else if((i2 >= OS_SIZE)&&(tlb[i2][31] == tlb_to_be_checked2[31])&&(age[i2] < best_age2)) begin
+                tlb_to_be_checked2 = tlb[i2];
+                hit_index2 = i2[TLB_W-1:0];
+                best_age2 = age[i2];
+            end
+        end
+    end
+end
+
+//output: two kinds of stop
+always @(*) begin
+    ppn_pc = 5'd0;
+    hit_pc = 1'b0;
+    miss_pc = 1'b0;
+    invalid_pc = 1'b0;
+    if(!hit_to_be_checked2) begin
+        miss_pc = 1'b1;
+    end
+    else if(!tlb_to_be_checked2[31]) begin
+        invalid_pc = 1'b1;
+    end
+    else begin
+        hit_pc = 1'b1;
+        ppn_pc = tlb_to_be_checked2[5:1];
     end
 end
 
@@ -137,12 +193,23 @@ always @(posedge clk or posedge rst) begin
         end
         //age aging: only a clean hit on a FIFO slot of a user process refreshes
         //a kernel lookup hits an OS slot, which must not disturb the user ages
-        else if((hit)&&(hit_index >= OS_SIZE)&&(asid != 5'd0)) begin
+        else if((hit_ma)&&(hit_index >= OS_SIZE)&&(asid != 5'd0)) begin
             for(j = OS_SIZE; j < TLB_SIZE; j = j + 1) begin
                 if(hit_index == j) begin
                     age[j] <= {AGE_W{1'b0}};
                 end
                 else if(age[j] < age[hit_index]) begin
+                    age[j] <= age[j] + 1'b1;
+                end
+            end
+        end
+        //ma matches first
+        else if((hit_pc)&&(hit_index2 >= OS_SIZE)&&(asid != 5'd0)) begin
+            for(j = OS_SIZE; j < TLB_SIZE; j = j + 1) begin
+                if(hit_index2 == j) begin
+                    age[j] <= {AGE_W{1'b0}};
+                end
+                else if(age[j] < age[hit_index2]) begin
                     age[j] <= age[j] + 1'b1;
                 end
             end
