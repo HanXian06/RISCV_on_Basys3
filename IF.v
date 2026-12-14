@@ -31,6 +31,7 @@ module IF(
     // 组合逻辑控制信号
     input [1:0] pc_choose,          // PC选择信号
     input pc_stop,                  // pc暂停信号,启用后pc不更新,用于处理某些冒险
+    //暂停时外部 MEM 的取指端口也需要保持原输出，否则可能出现 PC 已经停住，指令却被覆盖的情况????????????????????????????
     input NOP_call,                 // NOP信号，拉高则本周期Inst输出NOP，等价于清空当前指令输出
     //与mem相关的输入输出
     output reg [31:0] pc_reg,       //完整的虚拟地址的输出
@@ -45,17 +46,26 @@ module IF(
     //采用这样的编码:1bit专门用来暂停,剩下的两个控制位,[1:0]中,[1]表示是否是后两种
     //也就是编码是:000,001,1xx(正常是100),010,011
 
-    always@(*)begin
-        if(~pc_stop)
-            pc_reg = pc_reg;
+    always@(posedge clk or posedge rst)begin
+        if(rst)begin
+            pc_reg <=32'b0;
+        end
+        else begin
+        if(pc_stop)
+            pc_reg <= pc_reg;
         else begin
             case(pc_choose)
-            2'b00:pc_reg = pc_reg + 3'b100;
-            2'b01:pc_reg = ALU_shortcut;
-            2'b10:pc_reg = goto_ker_mtvec;
-            2'b11:pc_reg = back_program_mepc;
+            2'b00:pc_reg <= pc_reg + 3'b100;
+            2'b01:pc_reg <= ALU_shortcut;
+            2'b10:pc_reg <= goto_ker_mtvec;
+            2'b11:pc_reg <= back_program_mepc;
             endcase
         end
+        end
+    end
+
+    always@(posedge clk)begin
+        pc_ID <= pc_reg;
     end
 
     localparam NOP = 32'h0000_0013; // addi x0 x0 0，用于清空当前指令
@@ -68,7 +78,7 @@ module IF(
         else if (NOP_call) begin    // else-if能确保NOP优先级高于正常IMEM读取
             NOP_reg <= 1'b1;
         end
-        else if (enb) begin         // 如果没有NOP且IMEM正常读取，把NOP_reg拉低
+        else if (~pc_stop) begin         // 如果没有NOP且IMEM正常读取，把NOP_reg拉低
             NOP_reg <= 1'b0;
         end
         else begin

@@ -12,6 +12,7 @@ module EX(
     output reg [31:0] ALU_out,
     output wire [31:0] ALU_out_logic,
     output reg [31:0] Data_B_MA,
+    output reg [31:0] Data_A_MA,
     output reg [31:0] PC_MA
 );
 wire [31:0] imm;
@@ -64,6 +65,10 @@ end
 always@(posedge clk or posedge rst)begin
     if(rst) PC_MA <= 32'd0;
     else PC_MA <= PC_EX;
+end
+always@(posedge clk or posedge rst)begin
+    if(rst) Data_A_MA <= 32'd0;
+    else Data_A_MA <= dataA_ALU_pre;
 end
 always@(posedge clk or posedge rst)begin
     if(rst) Data_B_MA <= 32'd0;

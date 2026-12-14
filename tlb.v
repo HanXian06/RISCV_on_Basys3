@@ -6,6 +6,7 @@ module tlb #(
     input clk,
     input rst,
     //signals for hit(MA)
+    input en_ma,
     input [19:0] vpn_ma,
     input [4:0] asid,
     input w_r, //indicate whether read or write, 1 for write
@@ -82,18 +83,20 @@ always @(*) begin
     ppn_ma = 5'd0;
     hit_ma = 1'b0;
     stop_hit_ma = stop_hit_ma_none;
-    if(!hit_to_be_checked) begin
-        stop_hit_ma = stop_hit_ma_vpn;
-    end
-    else if(!tlb_to_be_checked[31]) begin
-        stop_hit_ma = stop_hit_ma_valid;
-    end
-    else if(w_r&&tlb_to_be_checked[0]) begin //write to a read-only page
-        stop_hit_ma = stop_hit_ma_ro;
-    end
-    else begin
-        hit_ma = 1'b1;
-        ppn_ma = tlb_to_be_checked[5:1];
+    if(en_ma)begin
+        if(!hit_to_be_checked) begin
+            stop_hit_ma = stop_hit_ma_vpn;
+        end
+        else if(!tlb_to_be_checked[31]) begin
+            stop_hit_ma = stop_hit_ma_valid;
+        end
+        else if(w_r&&tlb_to_be_checked[0]) begin //write to a read-only page
+            stop_hit_ma = stop_hit_ma_ro;
+        end
+        else begin
+            hit_ma = 1'b1;
+            ppn_ma = tlb_to_be_checked[5:1];
+        end
     end
 end
 //pc
