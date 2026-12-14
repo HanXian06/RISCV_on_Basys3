@@ -25,72 +25,41 @@ module IF(
     input rst,
     // IF输入信号
     input [31:0] ALU_shortcut,      // 捷径加载输入
+    //进入操作系统和退出操作系统需要的地址
+    input [31:0] goto_ker_mtvec,    //进入中断处理函数的入口
+    input [31:0] back_program_mepc, //返回原函数的地址
     // 组合逻辑控制信号
-    input load_control,             // PC加载信号，拉高则PC加载ALU_MA寄存器输出
-    input stop_call,                // 留存信号，拉高则PC不递增也不加载，PC_ID输出也不更新，保持当前IF区工作状态
+    input [1:0] pc_choose,          // PC选择信号
+    input pc_stop,                  // pc暂停信号,启用后pc不更新,用于处理某些冒险
     input NOP_call,                 // NOP信号，拉高则本周期Inst输出NOP，等价于清空当前指令输出
-    // 写入IMEM信号
-    input wea,                      // 写使能
-    input [31:0] write_inst,        // 写入指令
-    input [14:0] write_addr,         // 写入地址
+    //与mem相关的输入输出
+    output reg [31:0] pc_reg,       //完整的虚拟地址的输出
+    input [31:0] mem_read_result,   //从mem直接读取的结果(已经延时了一个周期)还需要再bubble处理
     // IF输出信号   
     output reg [31:0] pc_ID,        // IF -> ID 流水线寄存器
     output [31:0] inst_ID           // IF -> ID 流水线寄存器
     );
 
-    localparam NOP = 32'h0000_0013; // addi x0 x0 0，用于清空当前指令
+    //目前pc总共可能有5种变化:正常执行(pc+4),普通跳转(结果来自ALU),暂停(用于处理一些冒险)
+    //进入中断处理函数(mtvec),操作系统执行结束后回到普通进程(mepc)
+    //采用这样的编码:1bit专门用来暂停,剩下的两个控制位,[1:0]中,[1]表示是否是后两种
+    //也就是编码是:000,001,1xx(正常是100),010,011
 
-    wire load;
-    wire [14:0] inst_addr;
-    wire [31:0] inst_temp;
-    wire enb;
-    wire [31:0] pc_reg;
-    wire [31:0] load_addr;
-    reg NOP_reg;
-
-    // 整体控制信号写入优先(wea使能时不拉高)
-    assign load = load_control & ~wea;                          // 加载信号
-    assign enb = ~rst & ~wea & ~stop_call;                      // IMEM读取使能
-    assign load_addr = ALU_shortcut;                            // PC加载shortcut，直接在EX阶段确认跳转
-
-    // 调用BRAM IP生成IMEM
-    IMEM U_IMEM (
-        .clka(clk),
-        .addra(write_addr),
-        .ena(wea),
-        .wea(wea),
-        .dina(write_inst),
-
-        .clkb(clk),
-        .addrb(inst_addr),
-        .enb(enb),
-        .doutb(inst_temp)
-    );
-
-    // 调用PC
-    PC U_PC (
-        .clk(clk),
-        .rst(rst),
-        .load_addr(load_addr),
-        .load(load),
-        .en(enb),
-        .inst_addr(inst_addr),
-        .pc_reg(pc_reg)
-    );
-
-    // 多打一拍，将PC结果存入pc_ID
-    always @(posedge clk or posedge rst) begin
-        if (rst) begin
-            pc_ID <= 32'd0;
-        end
-        else if(enb) begin
-            pc_ID <= pc_reg;
-        end
+    always@(*)begin
+        if(~pc_stop)
+            pc_reg = pc_reg;
         else begin
-            pc_ID <= pc_ID;
+            case(pc_choose)
+            2'b00:pc_reg = pc_reg + 3'b100;
+            2'b01:pc_reg = ALU_shortcut;
+            2'b10:pc_reg = goto_ker_mtvec;
+            2'b11:pc_reg = back_program_mepc;
+            endcase
         end
     end
 
+    localparam NOP = 32'h0000_0013; // addi x0 x0 0，用于清空当前指令
+    reg NOP_reg;
     // 更新NOP_reg（时序更新防止NOP_call拉低后，inst_ID读取inst_temp的无效值；NOP_reg同步更新
     always @(posedge clk or posedge rst) begin
         if (rst) begin
@@ -108,6 +77,6 @@ module IF(
     end
 
     // 由于IMEM自带打一拍，inst_ID只需考虑是否注入NOP，或者直接读取IMEM的结果
-    assign inst_ID = NOP_reg ? NOP : inst_temp;
+    assign inst_ID = NOP_reg ? NOP : mem_read_result;
 
 endmodule

@@ -59,23 +59,7 @@ module MA(
     assign Addr_of_Word = ALU_MA >> 2;              // 字（32bit）对应地址，即ALU_MA计算得到的是字节地址，需右移2位
     assign Addr_Byte_low = ALU_MA[1:0];             // 字节偏移，对应ALU_MA计算得到地址的最低2位，对应当前字内的第0~3个Byte
 
-    DMEM U_DMEM (
-        // A端口，外部信号读写
-        .clka(clk),
-        .addra(A_addr),
-        .dina(A_data_in),
-        .douta(A_data_out),
-        .ena(ena),
-        .wea(A_write_in_mode),
-
-        // B端口，CPU内部信号读写
-        .clkb(clk),
-        .addrb(Addr_of_Word),                       // 按字读取（DMEM读取宽度为32bit）
-        .dinb(rs2_MA << {Addr_Byte_low, 3'b000}),   // 针对S-Type：若写入为rs2_MA的低8/16位，写入的位置需通过字节偏移计算，通过左移，将低8/16位数据移至对应位置
-        .doutb(data_B),                             // 注意：输出的data_B已经打了一拍（和要输出的data_WB已经在同一拍上了）
-        .enb(Addr_of_Word < 15'd18432),             // enb允许范围内的访存，若指令不访存，要求web必须为0000
-        .web(write_in_mode)                         // 0000读取（不写入），0001写入最低字节，0011写入半字，1111写入完整32位
-    );
+    
 
     always @(posedge clk or posedge rst) begin
         if (rst) begin

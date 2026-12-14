@@ -57,6 +57,44 @@ module cpu (
     wire [3:0] ma_wr_en;
     assign ma_wr_en = store_width_ma << alu_ma[1:0];
 
+    tlb u_tlb(
+    .clk(clk),
+    .rst(rst),
+    .vpn_ma(),
+    .asid(),
+    .w_r(),
+    .ppn_ma(),
+    .hit_ma(),
+    .stop_hit_ma(),
+    .vpn_pc(),
+    .ppn_pc(),
+    .hit_pc(),
+    .miss_pc(),
+    .invalid_pc(),
+    .tlb_new(),
+    .w_mode(),
+    .tlb_old(),
+    .evicted()
+);
+
+    MEM U_MEM (
+        // A端口，供pc取指使用
+        .clka(clk),
+        .addra(A_addr),
+        .dina(A_data_in),
+        .douta(A_data_out),
+        .ena(1'b1),
+        .wea(A_write_in_mode),
+
+        // B端口，供MA的读写操作
+        .clkb(clk),
+        .addrb(Addr_of_Word),                       // 按字读取（DMEM读取宽度为32bit）
+        .dinb(rs2_MA << {Addr_Byte_low, 3'b000}),   // 针对S-Type：若写入为rs2_MA的低8/16位，写入的位置需通过字节偏移计算，通过左移，将低8/16位数据移至对应位置
+        .doutb(data_B),                             // 注意：输出的data_B已经打了一拍（和要输出的data_WB已经在同一拍上了）
+        .enb(1'b1),             // enb允许范围内的访存，若指令不访存，要求web必须为0000
+        .web(write_in_mode)                         // 0000读取（不写入），0001写入最低字节，0011写入半字，1111写入完整32位
+    );
+
     // Hold rst while preloading the memories through their external ports.
     IF u_if (
         .clk(clk),
