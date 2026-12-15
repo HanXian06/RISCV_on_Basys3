@@ -33,14 +33,16 @@ module MA(
     input [1:0] data_sel,           // data数据选择器控制信号：00来自内存，01来自ALU_MA，10来自PC+4,11来自csr
     input [3:0] write_in_mode,      // 写入使能信号：0000读取（不写入），0001写入最低字节，0011写入半字，1111写入完整32位
     input [2:0] load_funct3,        // 读数时符号位扩展控制信号 
-    input mem_en,
+    input mem_en,                   //由decoder决定本次MA是否访存
+    input mem_wr,                   //由decoder决定读写
     //与mem连接的相关信号
     output tlb_en,                  //原先设计允许自由读取与误读,但是现在引入虚拟内存,误读应被禁止
+    output tlb_wr,
     output [31:0] vpn_ma,
     output [3:0] write_read,
     output [31:0] write_data,
     input [31:0] read_result,
-    // 与CSR连接的相关信号
+    // 与CSR连接的相关信号,控制信号直接由top_module决定
     output [11:0] csr_addr,         // CSR寄存器地址
     output [31:0] csr_write_data,   // 写入CSR的数据
     input  [31:0] csr_read_data,    // CSR读取结果
@@ -58,7 +60,6 @@ module MA(
         sel <= (data_sel == 2'b00);
     end
 
-assign data_WB = sel ? data_extended : data_other;
 
     always @(posedge clk) begin
         addr_low_reg <= ALU_MA[1:0];
@@ -70,6 +71,7 @@ assign data_WB = sel ? data_extended : data_other;
     assign write_data = rs2_MA;
     assign csr_addr = inst_MA[31:20];
     assign csr_write_data = rs1_MA;
+    assign tlb_wr = mem_wr;
 
     always@(posedge clk)begin
         load_funct3_reg <= load_funct3;

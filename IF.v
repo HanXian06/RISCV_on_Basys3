@@ -56,7 +56,7 @@ module IF(
         else begin
             case(pc_choose)
             2'b00:pc_reg <= pc_reg + 3'b100;
-            2'b01:pc_reg <= ALU_shortcut;
+            2'b01:pc_reg <= {ALU_shortcut[31:1],1'b0};
             2'b10:pc_reg <= goto_ker_mtvec;
             2'b11:pc_reg <= back_program_mepc;
             endcase
@@ -64,8 +64,11 @@ module IF(
         end
     end
 
-    always@(posedge clk)begin
-        pc_ID <= pc_reg;
+    always @(posedge clk or posedge rst) begin
+        if(rst)
+            pc_ID <= 32'd0;
+        else if(!pc_stop)
+            pc_ID <= pc_reg;
     end
 
     localparam NOP = 32'h0000_0013; // addi x0 x0 0，用于清空当前指令

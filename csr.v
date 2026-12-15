@@ -32,22 +32,23 @@ module csr(
     output [31:0] csr_data_out,                 //csr输出
     output csr_illegal,                         //非法访问CSR
 
-    //中断及异常控制
-    output irq_request,                         // 请求CPU响应硬件中断
-    output [31:0] irq_cause,                    // 当前选中的硬件中断原因
+    //中断及异常控制(所以总的来看,中断被分为了两种类型,一种是cpu可以"预见"的中断,这种就是TLB和ecall,这种中断由decoder管理
+    //另一种是由其他硬件引起的中断,不可"预见",这种则是由csr管理)
+    output irq_request,                         //请求CPU响应硬件中断
+    output [31:0] irq_cause,                    //当前选中的硬件中断原因(只单独区分时间片耗尽)
 
-    input trap_enter,                           // 确认进入内核(主要应对进入内核的指令)
-    input [31:0] trap_pc,                       // 需要保存的返回地址
-    input [31:0] trap_cause,                    // 本次进入内核的原因
-    input [31:0] trap_value,                    // 发生异常的虚拟地址等
+    input trap_enter,                           //确认进入内核(主要应对进入内核的指令)
+    input [31:0] trap_pc,                       //需要保存的返回地址
+    input [31:0] trap_cause,                    //本次进入内核的原因(主要存储TLB,Ecall事件)
+    input [31:0] trap_value,                    //发生异常的虚拟地址等
 
-    input mret_commit,                          // 确认执行MRET
+    input mret_commit,                          //确认执行MRET
 
     //输出到CPU其他模块
-    output [31:0] mtvec_out,                    // 中断入口地址
-    output [31:0] mepc_out,                     // 中断返回地址
-    output [4:0] tlb_asid,                      // 实际送往TLB的进程编号
-    output kernel_mode                          // 1内核态，0用户态
+    output [31:0] mtvec_out,                    //中断入口地址
+    output [31:0] mepc_out,                     //中断返回地址
+    output [4:0] tlb_asid,                      //实际送往TLB的进程编号
+    output kernel_mode                          //1内核态，0用户态
 );
 
 
