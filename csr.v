@@ -37,10 +37,10 @@ module csr(
     output irq_request,                         //请求CPU响应硬件中断
     output [31:0] irq_cause,                    //当前选中的硬件中断原因(只单独区分时间片耗尽)
 
-    input trap_enter,                           //确认进入内核(主要应对进入内核的指令)
+    input trap_enter,                           //确认进入内核(主要应对进入内核的指令,TLB,Ecall)
     input [31:0] trap_pc,                       //需要保存的返回地址
     input [31:0] trap_cause,                    //本次进入内核的原因(主要存储TLB,Ecall事件)
-    input [31:0] trap_value,                    //发生异常的虚拟地址等
+    input [31:0] trap_value,                    //当发生中断时,需要保存的某些值
 
     input mret_commit,                          //确认执行MRET
 

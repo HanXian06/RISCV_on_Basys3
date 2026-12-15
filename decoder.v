@@ -87,8 +87,27 @@ module decoder(
     output [1:0] csr_oprate,
     output [31:0] trap_cause,
     output [1:0] trap_pc_sel,
-    output [1:0] trap_value_sel,
+    output [1:0] trap_value_sel
     );
+
+    localparam ECALL = 32'h00000073;
+    localparam MRET  = 32'h30200073;
+    localparam IF_MISS      = 32'd24;
+    localparam IF_INVALID   = 32'd25;
+    localparam DATA_MISS    = 32'd26;
+    localparam DATA_INVALID = 32'd27;
+    localparam DATA_RO      = 32'd28;
+    localparam [6:0] OP_R = 7'h33, OP_I = 7'h13, OP_LD = 7'h03, OP_ST = 7'h23,
+    OP_B = 7'h63, OP_JAL = 7'h6f, OP_JR = 7'h67,
+    OP_LUI = 7'h37, OP_AUIPC = 7'h17, OP_SYS = 7'h73;
+
+    //make sure this is a csr inst
+    function csr_insn;
+        input [31:0] ins;
+        begin
+            csr_insn = ins[6:0] == OP_SYS && (ins[14:12] == 3'b001 || ins[14:12] == 3'b010);
+        end
+    endfunction
 
     function uses_rs1;
         input [31:0] ins;
@@ -117,6 +136,31 @@ module decoder(
             endcase
         end
     endfunction
+
+    function supported;
+        input [31:0] ins;
+        begin
+            case (ins[6:0])
+                OP_R: supported = ins[31:25] == 0 || (ins[31:25] == 7'h20 &&
+                                  (ins[14:12] == 0 || ins[14:12] == 5));
+                OP_I: case (ins[14:12])
+                    1: supported = ins[31:25] == 0;
+                    5: supported = ins[31:25] == 0 || ins[31:25] == 7'h20;
+                    default: supported = 1'b1;
+                endcase
+                OP_LD: supported = ins[14:12] <= 2 || ins[14:12] == 4 || ins[14:12] == 5;
+                OP_ST: supported = ins[14:12] <= 2;
+                OP_B: supported = ins[14:12] != 2 && ins[14:12] != 3;
+                OP_JR: supported = ins[14:12] == 0;
+                OP_LUI, OP_AUIPC, OP_JAL: supported = 1'b1;
+                OP_SYS: supported = csr_insn(ins) || ins == ECALL || ins == MRET;
+                default: supported = 1'b0;
+            endcase
+        end
+    endfunction
+
+    reg valid_id,valid_ex,valid_ma,valid_wb;
+    wire id_ok,ex_ok,ma_ok;
 
 
     //if level
@@ -276,27 +320,118 @@ module decoder(
     assign storage_flag = (inst_ma[6:2]==5'b01000);
     assign jump_flag = ({inst_ma[6:4],inst_ma[2]}==4'b1101);
 
-    assign ma_mem_en = (load_flag || storage_flag) && !is_mmio_ma;
+    wire ma_access;
+    assign ma_access = ma_ok && (load_flag || storage_flag);
+    assign ma_mem_en = ma_access;
     assign ma_mem_wr = ma_mem_en && storage_flag;
-    assign mmio_en = (load_flag || storage_flag) && is_mmio_ma && kernel_mode;
+    assign mmio_en = ma_access && is_mmio_ma && kernel_mode && !csr_trap_enter;
     assign mmio_load_store = mmio_en && load_flag;
 
-    assign wr_en = storage_flag?(inst_ma[13]?4'b1111:(inst_ma[12]?4'b0011:4'b0001)):4'b0000;
+    assign wr_en = (ma_mem_wr && !is_mmio_ma && !csr_trap_enter)?(inst_ma[13]?4'b1111:(inst_ma[12]?4'b0011:4'b0001)):4'b0000;
 
     assign datard_dataca_address_csr = load_flag ? 2'b00 : (jump_flag ? 2'b10 : (ma_csr ? 2'b11 : 2'b01));
-
     assign load_lenth = inst_ma[14:12];
+    assign csr_commit = ma_ok && ma_csr && !csr_trap_enter;
 
-    assign csr_oprate = !ma_csr ? 2'b00 : ((inst_ma[14:12] == 3'b001) ? 2'b01 : ((inst_ma[19:15] == 5'd0) ? 2'b11 : 2'b10));
+    
+
+    wire ecall_ma , mret_ma;
+    assign ecall_ma = ma_ok && (inst_ma == ECALL);
+    assign mret_ma = ma_ok && (inst_ma == MRET);
+    assign csr_mret_commit = mret_ma && kernel_mode;
+
+
+
+    //interrupt process
+    reg [1:0] fault_id;
+    reg [1:0] fault_ex;
+    reg [1:0] fault_ma;
+    //00:normal;01:TLB miss;10:TLB unvalid
+    wire [1:0] fetch_fault;
+    assign fetch_fault = {invalid_pc,miss_pc};
+    //bubble time caused by interrupt
+    wire flush_ma = csr_trap_enter || csr_mret_commit;
+    //notice bubble time caused by interrupt and jump inst
+    wire redirect = flush_ma || jump_ex;
+    always@(posedge clk or posedge reset)begin
+        if(reset) begin
+            valid_id <= 0;
+            valid_ex <= 0;
+            valid_ma <= 0;
+            valid_wb <= 0;
+
+            fault_id<=2'b00;
+            fault_ex<=2'b00;
+            fault_ma<=2'b00;
+        end
+        else begin
+        if(!pc_stop) begin
+            valid_id <= !redirect;
+            fault_id <= redirect ? 0 : fetch_fault;
+        end
+
+        valid_ex <= valid_id && !pc_stop && !redirect;
+        fault_ex <= (pc_stop || redirect) ? 0 : fault_id;
+
+        valid_ma <= valid_ex && !flush_ma;
+        fault_ma <= flush_ma ? 0 : fault_ex;
+
+        valid_wb <= valid_ma && !flush_ma;
+        end
+    end
+
+    
+    assign id_ok = valid_id && !(|fault_id);
+    assign ex_ok = valid_ex && !(|fault_ex);
+    assign ma_ok = !reset && valid_ma && !(|fault_ma);
+
+    assign csr_oprate = !(ma_ok & ma_csr) ? 2'b00 : ((inst_ma[14:12] == 3'b001) ? 2'b01 : ((inst_ma[19:15] == 5'd0) ? 2'b11 : 2'b10));
     //00: unenable;01: CSRRW;10: CSRRS;11: read
 
+    wire bad_fetch;
+    assign bad_fetch = !reset && valid_ma && (|fault_ma);
+    //pc vpn to ppn default
+
+    wire bad_data;
+    assign bad_data = ma_mem_en && (|stop_hit_ma);
+    //ma vpn to ppn default
+
+    wire bad_op;
+    assign bad_op = ma_ok && (!supported(inst_ma) || (ma_csr && csr_illegal) || (mret_ma && !kernel_mode));
+    //common user use csr default
+
+    wire sync_fault;
+    assign sync_fault = bad_fetch || bad_data || bad_op || ecall_ma;
+    //this signal used to going in interrupt function
+    wire take_irq;
+    assign take_irq = !reset && valid_ma && irq_request && !sync_fault && !csr_mret_commit;
+    //other hard ware lead interrupt
+    //inst interrupt is priority than hard ware 
+    assign csr_trap_enter = sync_fault || take_irq;
+    //csr_trap_enter include all interrupt
+
+    assign trap_cause =
+    bad_fetch ?
+        (fault_ma[0] ? IF_MISS : IF_INVALID) :
+    bad_op ?
+        32'd2 :
+    ecall_ma ?
+        (kernel_mode ? 32'd11 : 32'd8) :
+    bad_data ?
+        (stop_hit_ma[2] ? DATA_RO :
+        stop_hit_ma[1] ? DATA_MISS :
+        DATA_INVALID) :
+    take_irq ?
+        irq_cause :
+        32'd0;
+    assign trap_pc_sel = 2'b00;
+    assign trap_value_sel = bad_fetch ? 2'b01 : (bad_data ? 2'b10 : (bad_op ? 2'b11 : 2'b00));
+    //00:ecall, hard ware interrupt, choose 0; 01:pc TLB miss, choose pc_ma; 10: ma TLB error, choose alu; 11: illegal inst, choose inst_ma
 
 
 
     //adventure process
     //ex reg can used to stop machine, insert bubble, clean wrong inst
-    reg load_bubble_flag_delay;
-    reg adv_address_sel_delay;
     wire ex_load_flag;
     wire exrd_match_idrs1;
     wire exrd_match_idrs2;
@@ -309,23 +444,25 @@ module decoder(
     assign exrd_match_idrs2 = (inst_ex[11:7]==inst_id[24:20])&(inst_ex[11:7]!=5'b00000);
     assign mard_match_idrs1 = (inst_ma[11:7]==inst_id[19:15])&(inst_ma[11:7]!=5'b00000);
     assign mard_match_idrs2 = (inst_ma[11:7]==inst_id[24:20])&(inst_ma[11:7]!=5'b00000);
-    assign load_bubble_flag = (ex_load_flag&((id_users1_flag&exrd_match_idrs1)|(id_users2_flag&exrd_match_idrs2)))|
-                              (load_flag   &((id_users1_flag&mard_match_idrs1)|(id_users2_flag&mard_match_idrs2)));
+    assign load_bubble_flag =
+    ((ex_load_flag || csr_insn(inst_ex)) & ((id_users1_flag & exrd_match_idrs1) | (id_users2_flag & exrd_match_idrs2))) |
+    ((load_flag || ma_csr) & ((id_users1_flag & mard_match_idrs1) | (id_users2_flag & mard_match_idrs2)));
 
-    assign pc_stop = load_bubble_flag;
+
+    //pc stop only load need, other inst need jump
+    assign pc_stop = load_bubble_flag && !redirect;
+    //need pc insert bubble, include interrupt, jump
+    assign pc_nop_call = redirect || (!pc_stop && (|fetch_fault));
 
     always@(posedge clk or posedge reset)begin
         if(reset)
             inst_ex<=32'h00000013;
-        else if (load_bubble_flag | adv_address_sel | adv_address_sel_delay)
+        else if(pc_stop || redirect || !id_ok)  //when load, bubble insert at ex level
             inst_ex<=32'h00000013;//bubble inst (addi x0,x0,0)
         else
             inst_ex<=inst_id;
     end
 
-    always@(posedge clk) begin
-        adv_address_sel_delay<=adv_address_sel;
-    end
 
     always@(posedge clk or posedge reset)begin
         if(reset)begin
@@ -333,8 +470,8 @@ module decoder(
         inst_ma<=32'h00000013;
         end
         else begin
-        inst_wb<=inst_ma;
-        inst_ma<=inst_ex;
+        inst_wb <= (ma_ok && !flush_ma) ? inst_ma : 32'h00000013;
+        inst_ma <= (ex_ok && !flush_ma) ? inst_ex : 32'h00000013;
         end
     end
 

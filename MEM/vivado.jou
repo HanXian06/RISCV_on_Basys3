@@ -1,0 +1,13 @@
+#-----------------------------------------------------------
+# Vivado v2019.1 (64-bit)
+# SW Build 2552052 on Fri May 24 14:49:42 MDT 2019
+# IP Build 2548770 on Fri May 24 18:01:18 MDT 2019
+# Start of session at: Tue Dec 15 23:26:34 2026
+# Process ID: 17272
+# Current directory: D:/vivado_project/homework_5total/homework_5total.srcs/sources_1/new/MEM
+# Command line: vivado.exe -gui_launcher_event rodinguilauncherevent14992 D:\vivado_project\homework_5total\homework_5total.srcs\sources_1\new\MEM\MEM.dcp
+# Log file: D:/vivado_project/homework_5total/homework_5total.srcs/sources_1/new/MEM/vivado.log
+# Journal file: D:/vivado_project/homework_5total/homework_5total.srcs/sources_1/new/MEM\vivado.jou
+#-----------------------------------------------------------
+start_gui
+open_checkpoint D:/vivado_project/homework_5total/homework_5total.srcs/sources_1/new/MEM/MEM.dcp

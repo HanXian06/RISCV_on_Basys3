@@ -95,6 +95,30 @@ module cpu (
         .web(write_in_mode)                         // 0000读取（不写入），0001写入最低字节，0011写入半字，1111写入完整32位
     );
 
+    mmio U_mmio (
+    .clk,
+    .rst,
+    .en,
+    .load_store,
+    .addr,
+    .data_store,
+    .data_load,
+    .mmio_wait,
+    .tlb_old,
+    .tlb_new,
+    .w_mode,
+    .timer_en,
+    .timer_clr,
+    .wb_en,
+    .wb_finish,
+    .wb_display,//没有接收端口吧
+    .wb_sel,
+    .wb_data,
+    .wb_ready,
+    .wb_done,
+    .uart_rx_data
+);
+
     // Hold rst while preloading the memories through their external ports.
     IF u_if (
         .clk(clk),
