@@ -211,7 +211,7 @@ module decoder(
 
 
     //id level
-    assign data_wr_en = inst_wb[4]|inst_wb[2]|(~inst_wb[5]);
+    assign data_wr_en = valid_wb && writes_rd(inst_wb);
     //include r_type,i_type,u_type,j_type
     //r,i,s,b,u,j 01100,00100(00000)(11001),01000,11000,01101(00101),11011
     assign address_a_sel = (~inst_id[6])&(inst_id[5])&(inst_id[4])&(~inst_id[3])&(inst_id[2]);
@@ -243,7 +243,6 @@ module decoder(
 
     wire ma_userd_flag;
     assign ma_userd_flag = writes_rd(inst_ma);
-    assign wb_userd_flag = writes_rd(inst_wb);
     //use rd reg include 01100,00100,00000,11001,01101,00101,11011
 
     wire mard_match_exrs1;
