@@ -30,6 +30,8 @@ module decoder(
     output reg [31:0] inst_ma,
     output reg [31:0] inst_wb,
 
+    output ram_block,                           //ram block flag; 0:normal; 1:ram block
+
     //if level
     output [1:0] pc_choose,                     //jump target;00:pc+4;01:jump;10:goto system;11:return;
     output pc_stop,
@@ -232,8 +234,6 @@ module decoder(
 
 
     //ex level
-    wire wb_load_flag;
-    assign wb_load_flag = (inst_wb[6:2] == 5'b00000);
     wire load_flag;
     assign load_flag = (inst_ma[6:2]==5'b00000); 
     wire ma_csr;
@@ -241,15 +241,11 @@ module decoder(
 
     assign com_sig = inst_ex[13];
 
-    wire ma_userd_flag;
-    assign ma_userd_flag = writes_rd(inst_ma);
     //use rd reg include 01100,00100,00000,11001,01101,00101,11011
 
-    wire mard_match_exrs1;
-    wire wbrd_match_exrs1;
+    reg mard_match_exrs1;
+    reg wbrd_match_exrs1;
     wire ex_users1_flag;
-    assign mard_match_exrs1 = (inst_ma[11:7]==inst_ex[19:15])&(inst_ex[19:15]!=5'b00000);
-    assign wbrd_match_exrs1 = (inst_wb[11:7]==inst_ex[19:15])&(inst_ex[19:15]!=5'b00000);
     assign ex_users1_flag = (~inst_ex[2])|((~inst_ex[3])&inst_ex[6]);
 
     wire pc_need_flag;
@@ -257,12 +253,9 @@ module decoder(
     wire adv2_dataa_flag;
 
 
-    wire mard_match_exrs2;
-    wire wbrd_match_exrs2;
-    wire ex_users2_flag;
-    assign mard_match_exrs2 = (inst_ma[11:7]==inst_ex[24:20])&(inst_ex[24:20]!=5'b00000);
-    assign wbrd_match_exrs2 = (inst_wb[11:7]==inst_ex[24:20])&(inst_ex[24:20]!=5'b00000);
-    assign ex_users2_flag = (~inst_ex[2])|(inst_ex[5]);
+    reg mard_match_exrs2;
+    reg wbrd_match_exrs2;
+    reg ex_users2_flag;
 
     wire imm_need_flag;
     wire adv1_datab_flag;
@@ -270,14 +263,14 @@ module decoder(
 
     assign pc_need_flag = (inst_ex[6:2]==5'b11011)|((inst_ex[6:2]==5'b00101))|(inst_ex[6:2]==5'b11000);
     //11011,00101,11000 (jal, auipc, brench)
-    assign adv1_dataa_flag = ma_userd_flag&mard_match_exrs1&ex_users1_flag&~load_flag&~ma_csr;
-    assign adv2_dataa_flag = wb_userd_flag&wbrd_match_exrs1&ex_users1_flag&~wb_load_flag;
+    assign adv1_dataa_flag = valid_ex && mard_match_exrs1 & ex_users1_flag;
+    assign adv2_dataa_flag = valid_ex && wbrd_match_exrs1 & ex_users1_flag;
     
 
     assign imm_need_flag = ((inst_ex[6])|(~inst_ex[5])|(~inst_ex[4])|(inst_ex[3])|(inst_ex[2]));
     //only r type don't need imm
-    assign adv1_datab_flag = ma_userd_flag&mard_match_exrs2&ex_users2_flag&~load_flag&~ma_csr;
-    assign adv2_datab_flag = wb_userd_flag&wbrd_match_exrs2&ex_users2_flag&~wb_load_flag;
+    assign adv1_datab_flag = mard_match_exrs2 & ex_users2_flag;
+    assign adv2_datab_flag = wbrd_match_exrs2 & ex_users2_flag;
     assign dataa_address_sel = pc_need_flag;
     assign datab_imm_sel = imm_need_flag;
     assign dataa_adv1_adv2_sel = adv1_dataa_flag?10:(adv2_dataa_flag?11:01);
@@ -326,7 +319,7 @@ module decoder(
     assign mmio_en = ma_access && is_mmio_ma && kernel_mode && !csr_trap_enter;
     assign mmio_load_store = mmio_en && load_flag;
 
-    assign wr_en = (ma_mem_wr && !is_mmio_ma && !csr_trap_enter)?(inst_ma[13]?4'b1111:(inst_ma[12]?4'b0011:4'b0001)):4'b0000;
+    assign wr_en = ma_mem_wr ? (inst_ma[13]?4'b1111:(inst_ma[12]?4'b0011:4'b0001)):4'b0000;
 
     assign datard_dataca_address_csr = load_flag ? 2'b00 : (jump_flag ? 2'b10 : (ma_csr ? 2'b11 : 2'b01));
     assign load_lenth = inst_ma[14:12];
@@ -352,6 +345,19 @@ module decoder(
     wire flush_ma = csr_trap_enter || csr_mret_commit;
     //notice bubble time caused by interrupt and jump inst
     wire redirect = flush_ma || jump_ex;
+
+    always @(posedge clk or posedge reset) begin
+        if(reset)
+            ex_users2_flag <= 1'b0;
+
+        else if(pc_stop || redirect || !id_ok)
+            ex_users2_flag <= 1'b0;
+
+        else
+            ex_users2_flag <=
+                (~inst_id[2]) | inst_id[5];
+    end
+
     always@(posedge clk or posedge reset)begin
         if(reset) begin
             valid_id <= 0;
@@ -427,6 +433,7 @@ module decoder(
     assign trap_value_sel = bad_fetch ? 2'b01 : (bad_data ? 2'b10 : (bad_op ? 2'b11 : 2'b00));
     //00:ecall, hard ware interrupt, choose 0; 01:pc TLB miss, choose pc_ma; 10: ma TLB error, choose alu; 11: illegal inst, choose inst_ma
 
+    assign ram_block = bad_op || irq_request;
 
 
     //adventure process
@@ -434,7 +441,9 @@ module decoder(
     wire ex_load_flag;
     wire exrd_match_idrs1;
     wire exrd_match_idrs2;
+
     wire load_bubble_flag;
+
     wire mard_match_idrs1;
     wire mard_match_idrs2;
     //this signal made pc shutdown one turn
@@ -444,8 +453,60 @@ module decoder(
     assign mard_match_idrs1 = (inst_ma[11:7]==inst_id[19:15])&(inst_ma[11:7]!=5'b00000);
     assign mard_match_idrs2 = (inst_ma[11:7]==inst_id[24:20])&(inst_ma[11:7]!=5'b00000);
     assign load_bubble_flag =
-    ((ex_load_flag || csr_insn(inst_ex)) & ((id_users1_flag & exrd_match_idrs1) | (id_users2_flag & exrd_match_idrs2))) |
-    ((load_flag || ma_csr) & ((id_users1_flag & mard_match_idrs1) | (id_users2_flag & mard_match_idrs2)));
+        (id_users1_flag &&
+            (((ex_load_flag || csr_insn(inst_ex)) &&
+            exrd_match_idrs1) ||
+            ((load_flag || ma_csr) &&
+            mard_match_idrs1))) 
+            
+            ||
+
+        (id_users2_flag &&
+            (((ex_load_flag || csr_insn(inst_ex)) &&
+            exrd_match_idrs2) ||
+            ((load_flag || ma_csr) &&
+            mard_match_idrs2)));
+
+
+    // 提前一个周期判断前递资格
+    // 当前EX -> 下一周期MA
+    // 当前MA -> 下一周期WB
+
+    wire ex_userd_flag = writes_rd(inst_ex) &&
+                        !ex_load_flag &&
+                        !csr_insn(inst_ex);
+
+    wire ma_userd_flag = ma_ok &&
+                        writes_rd(inst_ma) &&
+                        !load_flag;
+
+    // 提前计算下一周期EX阶段的前递匹配结果
+    always @(posedge clk or posedge reset) begin
+        if (reset) begin
+            mard_match_exrs1 <= 1'b0;
+            mard_match_exrs2 <= 1'b0;
+            wbrd_match_exrs1 <= 1'b0;
+            wbrd_match_exrs2 <= 1'b0;
+        end
+        else begin
+            // 下一周期MA -> EX前递
+            mard_match_exrs1 <= id_ok &&
+                                ex_ok &&
+                                ex_userd_flag &&
+                                exrd_match_idrs1;
+            mard_match_exrs2 <= id_ok &&
+                                ex_ok &&
+                                ex_userd_flag &&
+                                exrd_match_idrs2;
+            // 下一周期WB -> EX前递
+            wbrd_match_exrs1 <= id_ok &&
+                                ma_userd_flag &&
+                                mard_match_idrs1;
+            wbrd_match_exrs2 <= id_ok &&
+                                ma_userd_flag &&
+                                mard_match_idrs2;
+        end
+    end
 
 
     //pc stop only load need, other inst need jump

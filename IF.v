@@ -71,25 +71,29 @@ module IF(
             pc_ID <= pc_reg;
     end
 
-    localparam NOP = 32'h0000_0013; // addi x0 x0 0，用于清空当前指令
-    reg NOP_reg;
-    // 更新NOP_reg（时序更新防止NOP_call拉低后，inst_ID读取inst_temp的无效值；NOP_reg同步更新
+    localparam NOP = 32'h0000_0013;
+
+    reg [31:0] inst_hold;
+    reg hold_valid;
+
     always @(posedge clk or posedge rst) begin
         if (rst) begin
-            NOP_reg <= 1'b1;
+            inst_hold <= NOP;
+            hold_valid <= 1'b1;
         end
-        else if (NOP_call) begin    // else-if能确保NOP优先级高于正常IMEM读取
-            NOP_reg <= 1'b1;
-        end
-        else if (~pc_stop) begin         // 如果没有NOP且IMEM正常读取，把NOP_reg拉低
-            NOP_reg <= 1'b0;
+        else if (NOP_call) begin
+            inst_hold <= NOP;
+            hold_valid <= 1'b1;
         end
         else begin
-            NOP_reg <= NOP_reg;
+            hold_valid <= pc_stop;
+
+            if (!hold_valid)
+                inst_hold <= mem_read_result;
         end
     end
 
     // 由于IMEM自带打一拍，inst_ID只需考虑是否注入NOP，或者直接读取IMEM的结果
-    assign inst_ID = NOP_reg ? NOP : mem_read_result;
+    assign inst_ID = hold_valid ? inst_hold : mem_read_result;
 
 endmodule

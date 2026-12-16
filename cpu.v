@@ -35,7 +35,7 @@ module cpu #(
     wire [31:0] pc_reg, pc_id, inst_id;
     wire [31:0] pc_ex, inst_ex, rs1_ex, rs2_ex, alu_result_ex;
     wire [31:0] pc_ma, inst_ma, alu_ma, rs1_ma, rs2_ma;
-    wire [31:0] inst_wb, data_wb;
+    wire [31:0] inst_wb, data_wb, data_other;
     wire [1:0] pc_choose;
     wire pc_stop, pc_nop_call, branch_equal, branch_less;
     wire reg_write_wb, read_x0_id, bypass_rs1_id, bypass_rs2_id;
@@ -76,10 +76,13 @@ module cpu #(
     wire [3:0] command_type;
     wire irq_sys, irq_input_word, irq_input_done, irq_program_word, irq_program_done;
     wire irq_mem_addr, irq_mem_word, irq_mem_done, frame_error;
+    wire mmio_selected;
 
     // UART 和 Controller 之间按字节收发。
     wire [7:0] rx_data, tx_data;
     wire rx_valid, tx_valid, tx_ready;
+
+    wire ram_block;
 
     IF u_if (
         .clk(clk),
@@ -144,7 +147,9 @@ module cpu #(
         .csr_oprate(csr_oprate),
         .trap_cause(trap_cause),
         .trap_pc_sel(),  // 当前固定为 00，CSR 直接保存 pc_ma
-        .trap_value_sel(trap_value_sel)
+        .trap_value_sel(trap_value_sel),
+
+        .ram_block(ram_block)
     );
 
     ID u_id (
@@ -171,7 +176,7 @@ module cpu #(
         .rst(rst),
         .Data_A(rs1_ex),
         .Data_B_EX(rs2_ex),
-        .Data_MEM(data_wb),
+        .Data_MEM(data_other),
         .PC_EX(pc_ex),
         .inst(inst_ex[31:7]),
         .sel_ImmGen_EX(imm_sel_ex),
@@ -212,10 +217,13 @@ module cpu #(
         .csr_addr(csr_addr),
         .csr_write_data(csr_write_data),
         .csr_read_data(csr_read_data),
-        .data_WB(data_wb)
+        .data_WB(data_wb),
+        .data_other(data_other)
     );
 
-    tlb u_tlb (
+    tlb #(
+        .MMIO_PAGE(MMIO_PAGE)
+    ) u_tlb (
         .clk(clk),
         .rst(rst),
         .asid(asid),
@@ -233,12 +241,13 @@ module cpu #(
         .tlb_new(tlb_new),
         .w_mode(w_mode),
         .tlb_old(tlb_old),
-        .evicted(evicted)
+        .evicted(evicted),
+        .mmio_selected(mmio_selected)
     );
 
     // 先查 TLB，再用物理页号选择 RAM 或 MMIO。页内偏移不变。
-    assign is_mmio_ma = hit_ma && (ppn_ma == MMIO_PAGE);
-    wire ram_en = hit_ma && !is_mmio_ma && !csr_trap_enter;
+    assign is_mmio_ma = hit_ma && mmio_selected;
+    wire ram_en = hit_ma && !mmio_selected && !ram_block;
     wire [14:0] ram_addr = {ppn_ma, va_ma[11:2]};
     wire [3:0] ram_we = write_read << va_ma[1:0];
     wire [31:0] ram_din = write_data << {va_ma[1:0], 3'b000};
@@ -247,7 +256,7 @@ module cpu #(
     // B 口只供 MA 读写，页内低两位选择字节。
     MEM U_MEM (
         .clka(clk),
-        .ena(!rst && hit_pc && !pc_stop),
+        .ena(!rst && hit_pc),
         .wea(4'b0000),
         .addra({ppn_pc, pc_reg[11:2]}),
         .dina(32'd0),

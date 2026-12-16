@@ -2,7 +2,7 @@
 
 module top_module #(
     parameter CLK = 100_000_000,
-    parameter BAUD = 12_000_000
+    parameter BAUD = 10_000_000
 )(
     input  clk,
     input  rst_raw,

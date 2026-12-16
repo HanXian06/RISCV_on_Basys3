@@ -47,10 +47,10 @@ module MA(
     output [31:0] csr_write_data,   // 写入CSR的数据
     input  [31:0] csr_read_data,    // CSR读取结果
     // MA输出信号
+    output reg [31:0] data_other,
     output [31:0] data_WB           // MA -> WB 流水线寄存器
     );
 
-    reg [31:0] data_other;
     reg [2:0] load_funct3_reg;
     wire [31:0] data_extended;
     reg [1:0] addr_low_reg;
