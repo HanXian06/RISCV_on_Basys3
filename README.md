@@ -5,6 +5,51 @@
 
 上传后请维护者按时间倒序修改README，说明本次维护更新内容以及项目开展情况；各Branch的README不做要求（如果你没有时间的话）。
 
+## 12/14 修改：陈珂乐
+已完成100MHz下的时序收敛，现将整体工程打包提交。
+
+其中os.coe需要在MEM的IP配置中，选用预加载。
+
+RV32I_OS软件使用说明待给出，我这里先打包提交了。
+
+以下给出本地综合实现需要的Tcl指令，必须使用相同的优化策略才能保证时序收敛。
+```Tcl
+# ============================================
+# RISCV_PLUS 100MHz Timing Optimization
+# Vivado 2019.1
+# FPGA: xc7a35tcpg236-1
+# ============================================
+
+# 1. Synthesis Strategy
+set_property STRATEGY {Vivado Synthesis Defaults} [get_runs synth_1]
+
+# 2. Implementation Strategy
+set_property STRATEGY {Vivado Implementation Defaults} [get_runs impl_1]
+
+# 3. Opt Design
+set_property STEPS.OPT_DESIGN.ARGS.DIRECTIVE Default [get_runs impl_1]
+
+# 4. Power Optimization
+set_property STEPS.POWER_OPT_DESIGN.IS_ENABLED false [get_runs impl_1]
+
+# 5. Place Design
+set_property STEPS.PLACE_DESIGN.ARGS.DIRECTIVE Default [get_runs impl_1]
+
+# 6. Post-Place Power Optimization
+set_property STEPS.POST_PLACE_POWER_OPT_DESIGN.IS_ENABLED false [get_runs impl_1]
+
+# 7. Post-Place Physical Optimization
+set_property STEPS.PHYS_OPT_DESIGN.IS_ENABLED true [get_runs impl_1]
+set_property STEPS.PHYS_OPT_DESIGN.ARGS.DIRECTIVE Explore [get_runs impl_1]
+
+# 8. Route Design
+set_property STEPS.ROUTE_DESIGN.ARGS.DIRECTIVE AggressiveExplore [get_runs impl_1]
+
+# 9. Post-Route Physical Optimization
+set_property STEPS.POST_ROUTE_PHYS_OPT_DESIGN.IS_ENABLED true [get_runs impl_1]
+set_property STEPS.POST_ROUTE_PHYS_OPT_DESIGN.ARGS.DIRECTIVE Explore [get_runs impl_1]
+```
+
 ## 12/13 修改：蔡铭瑜
 TIMER模块：
 现采用的参数是针对0.1ms和100MHz的时钟，后续如更换时长或时钟需修改参数；其中的清零信号的优先级高于使能信号的优先级

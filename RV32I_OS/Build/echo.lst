@@ -1,0 +1,55 @@
+
+Build/echo.elf:     file format elf32-littleriscv
+
+
+Disassembly of section .text:
+
+00000000 <_start>:
+   0:	00000097          	auipc	ra,0x0
+   4:	014080e7          	jalr	ra,20(ra) # 14 <main>
+   8:	00000893          	addi	a7,zero,0
+   c:	00000073          	ecall
+  10:	0000006f          	jal	zero,10 <_start+0x10>
+
+00000014 <main>:
+  14:	00000537          	lui	a0,0x0
+  18:	fa010113          	addi	sp,sp,-96
+  1c:	06450513          	addi	a0,a0,100 # 64 <__instructions_end>
+  20:	00000593          	addi	a1,zero,0
+  24:	00200893          	addi	a7,zero,2
+  28:	00000073          	ecall
+  2c:	06000593          	addi	a1,zero,96
+  30:	00010513          	addi	a0,sp,0
+  34:	00400893          	addi	a7,zero,4
+  38:	00000073          	ecall
+  3c:	00100793          	addi	a5,zero,1
+  40:	00054c63          	blt	a0,zero,58 <main+0x44>
+  44:	00010513          	addi	a0,sp,0
+  48:	00000593          	addi	a1,zero,0
+  4c:	00200893          	addi	a7,zero,2
+  50:	00000073          	ecall
+  54:	00000793          	addi	a5,zero,0
+  58:	00078513          	addi	a0,a5,0
+  5c:	06010113          	addi	sp,sp,96
+  60:	00008067          	jalr	zero,0(ra)
+
+00000064 <__instructions_end>:
+  64:	6e45                	.insn	2, 0x6e45
+  66:	6574                	.insn	2, 0x6574
+  68:	2072                	.insn	2, 0x2072
+  6a:	6574                	.insn	2, 0x6574
+  6c:	7478                	.insn	2, 0x7478
+  6e:	202e                	.insn	2, 0x202e
+  70:	6568744f          	.insn	4, 0x6568744f
+  74:	2072                	.insn	2, 0x2072
+  76:	7270                	.insn	2, 0x7270
+  78:	7365636f          	jal	t1,567ae <__code_end+0x557ae>
+  7c:	20736573          	.insn	4, 0x20736573
+  80:	206e6163          	bltu	t3,t1,282 <__instructions_end+0x21e>
+  84:	7572                	.insn	2, 0x7572
+  86:	206e                	.insn	2, 0x206e
+  88:	6c696877          	.insn	4, 0x6c696877
+  8c:	2065                	.insn	2, 0x2065
+  8e:	2049                	.insn	2, 0x2049
+  90:	74696177          	.insn	4, 0x74696177
+  94:	002e                	.insn	2, 0x002e

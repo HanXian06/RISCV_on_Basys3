@@ -1,0 +1,67 @@
+
+Discarded input sections
+
+ .riscv.attributes
+                0x00000000       0x27 .\Build\tmp\cc3WyZ8m.o
+ .comment       0x00000000       0x34 .\Build\tmp\ccX3Jde6.o
+ .riscv.attributes
+                0x00000000       0x29 .\Build\tmp\ccX3Jde6.o
+
+Memory Configuration
+
+Name             Origin             Length             Attributes
+*default*        0x00000000         0xffffffff
+
+Linker script and memory map
+
+LOAD .\Build\tmp\cc3WyZ8m.o
+LOAD .\Build\tmp\ccX3Jde6.o
+                0x00000000                        . = 0x0
+
+.text           0x00000000     0x1f58
+ *(.init)
+ .init          0x00000000      0x190 .\Build\tmp\cc3WyZ8m.o
+                0x00000000                _start
+                0x000000f0                enter_user
+ *(.text*)
+ .text          0x00000190        0x0 .\Build\tmp\cc3WyZ8m.o
+ .text          0x00000190     0x1d78 .\Build\tmp\ccX3Jde6.o
+                0x000004b4                fatal
+                0x00001e28                dispatch
+                0x00001ea8                boot
+                0x00001f08                        __instructions_end = .
+ *(.rodata*)
+ .rodata        0x00001f08       0x50 .\Build\tmp\ccX3Jde6.o
+ *(.srodata*)
+
+.rela.dyn       0x00001f58        0x0
+ .rela.init     0x00001f58        0x0 .\Build\tmp\cc3WyZ8m.o
+
+.data           0x00001f58        0x0
+ *(.data*)
+ .data          0x00001f58        0x0 .\Build\tmp\cc3WyZ8m.o
+ .data          0x00001f58        0x0 .\Build\tmp\ccX3Jde6.o
+ *(.sdata*)
+
+.bss            0x00001f58      0xf0c
+                0x00001f58                        __bss_start = .
+ *(.bss*)
+ .bss           0x00001f58        0x0 .\Build\tmp\cc3WyZ8m.o
+ .bss           0x00001f58      0xf0c .\Build\tmp\ccX3Jde6.o
+ *(.sbss*)
+ *(COMMON)
+                0x00002e64                        . = ALIGN (0x4)
+                0x00002e64                        __bss_end = .
+                0x0000119c                        __stack_free = (0x4000 - __bss_end)
+                0x00000001                        ASSERT ((__bss_end <= 0x3c00), OS needs more than 4 pages including minimum 1 KiB stack)
+
+/DISCARD/
+ *(.comment*)
+ *(.eh_frame*)
+ *(.riscv.attributes*)
+OUTPUT(Build/os.elf elf32-littleriscv)
+
+.note.GNU-stack
+                0x00000000        0x0
+ .note.GNU-stack
+                0x00000000        0x0 .\Build\tmp\ccX3Jde6.o
