@@ -1,6 +1,6 @@
 module tlb #(
-    parameter TLB_SIZE = 8,
-    parameter OS_SIZE = 4
+    parameter TLB_SIZE = 9,
+    parameter OS_SIZE = 5
 )(
     //global signals
     input clk,
@@ -167,11 +167,12 @@ end
 integer j;
 always @(posedge clk or posedge rst) begin
     if(rst) begin
-        //the former 4 lines be set certain value: 具体的数值我不知道要写啥，这是ai填的
+        //the former 4 lines be set certain value: 整个mem空间的前4page和最后1page
         tlb[0] <= 32'h8000_0000;
         tlb[1] <= 32'h8000_0042;
         tlb[2] <= 32'h8000_0084;
         tlb[3] <= 32'h8000_00C6;
+        tlb[4] <= 32'h8000_07FE;
         for(j = OS_SIZE; j < TLB_SIZE; j = j + 1) begin
             tlb[j] <= 32'd0;
             age[j] <= AGE_EMPTY;
