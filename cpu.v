@@ -21,7 +21,7 @@
 
 module cpu #(
     parameter CLK = 100_000_000,
-    parameter BAUD = 12_000_000
+    parameter BAUD = 4_000_000
 )(
     input  clk,
     input  rst,
