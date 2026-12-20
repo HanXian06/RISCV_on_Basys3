@@ -1,0 +1,18 @@
+CMD=4a data=00004000 cycle=       5932
+CMD=40 data=00000000 cycle=       6182
+CMD=3a data=00000002 cycle=     497385
+CMD=3a data=00010107 cycle=     498573
+trap 00000019 pc 00000000 val 00000000
+CMD=4a data=00005000 cycle=     499364
+CMD=40 data=00000000 cycle=     499614
+trap 00000008 pc 00000024 val 00000000
+CMD=38 data=6c6c6548 cycle=     979529
+CMD=38 data=7266206f cycle=     980287
+CMD=38 data=52206d6f cycle=     981026
+CMD=38 data=49323356 cycle=     981765
+CMD=38 data=00000a21 cycle=     982290
+CMD=30 data=00000000 cycle=     982574
+trap 00000008 pc 0000000c val 00000000
+CMD=3a data=00010108 cycle=     987168
+RTL PASS hello and exit, cycles      987169
+Test\rtl_smoke.sv:194: $finish called at 9871725000 (1ps)

@@ -1,0 +1,342 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>落日高架  /  Neon Rush</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#f6efff;background:radial-gradient(ellipse at 50% 35%,#302043,#0b0918 73%);font:15px "Microsoft YaHei",sans-serif;min-height:100vh;display:grid;place-items:center}
+main{width:min(96vw,1390px,134vh);padding:12px 0}header,footer,.row{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header{margin-bottom:13px}b{font:italic 1000 25px Arial;letter-spacing:-1px}b:before{content:"";display:inline-block;background:repeating-linear-gradient(90deg,#ff537d 0 6px,transparent 6px 9px);width:27px;height:17px;transform:skew(-23deg);margin-right:6px}
+#source{margin-left:auto;color:#69f3ed;font:700 14px Consolas,monospace}
+button{color:#ded8f8;background:#231f39;border:1px solid #484261;cursor:pointer;padding:8px 16px;font:600 14px "Microsoft YaHei";border-radius:4px}
+button:hover{background:#493964;color:white}button.on{color:#7efcfb;border-color:#53baba}
+canvas{display:block;width:100%;box-shadow:0 12px 60px #04021277}footer{padding:14px 0 8px;color:#aca6c2;font-size:13px}
+#go{color:#181121;background:#66fff3;font-weight:bold;font-size:15px;border:0;min-width:114px;transform:skew(-9deg)}
+kbd{color:white;font:bold 14px Consolas}#stats{color:#ffe0ae;margin-left:auto}
+#benchmarks{color:#9feeed;background:#19182d;padding:12px;line-height:1.7;font-size:14px}
+@media(max-width:900px){main{width:100vw}header,footer{gap:6px;padding:5px}button{padding:6px}b{font-size:18px}header span{font-size:12px}}
+#crew{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin:6px 0}
+#crew article{background:linear-gradient(110deg,color-mix(in srgb,var(--t) 10%,#121121),#151426);border-top:2px solid var(--t);padding:8px 7px;font-size:12px}
+#crew strong{color:var(--t);font:italic 900 17px Arial;margin-right:10px}
+#crew output{display:flex;justify-content:space-between;margin-top:6px;color:#c9c5e1;font-variant-numeric:tabular-nums}
+#crew em{font-style:normal;color:var(--t)}
+#cpu{display:flex;align-items:center;gap:9px 24px;color:#b3afc9;font-size:13px;flex-wrap:wrap;padding:6px 0}
+#cpu output{color:white;font:bold 15px Consolas}
+#cpu strong{color:#70eee0}
+@media(max-width:860px){#crew{grid-template-columns:repeat(2,1fr)}#crew article{padding:6px}#cpu{padding:6px}}
+#rules{display:flex;gap:7px;align-items:center;font-size:13px;color:#ccc8dc}
+input,select{background:#221f38;border:1px solid #695784;color:white;padding:6px;border-radius:4px}
+#seconds{width:72px}input:disabled,select:disabled{opacity:.75}
+@media(max-width:1080px){#crew{grid-template-columns:repeat(3,1fr)}}
+</style>
+<main><header><b>NEON RUSH</b><span>落日高架</span><div id="rules"><select id="mode" aria-label="比赛模式"><option value="time">限时赛</option><option value="distance">2 公里冲刺</option></select><label id="timebox"><input id="seconds" type="number" min="1" max="3600" value="60" step="1" required> 秒</label></div><span id="source">RV32I</span><button id="theme">切换夜景</button><button id="sound">声音关</button><button id="full">全屏</button><button id="stop">退出</button></header>
+<canvas id="display" width="1120" height="590"></canvas>
+<footer><button id="go">开始比赛</button><button id="auto" class="on">自动驾驶</button><button id="reset">重新排位</button><button id="bench">算力测试</button><span><kbd>W S</kbd> 加减速　<kbd>A D</kbd> 连续转向　<kbd>Shift</kbd> 氮气　<kbd>空格</kbd> 暂停</span><span id="stats"></span></footer>
+<section id="crew"></section>
+<div id="cpu"><strong>RV32I · 单核分时</strong><span>进程同步轮次　<output id="round">0</output></span><span>本场进程回包　<output id="packets">0</output></span><span title="从电脑发起一轮更新到收齐六个回包，含通信时间">最近一轮往返　<output id="latency">—</output></span></div>
+<div hidden id="benchmarks"></div></main>
+<script>
+const $=id=>document.getElementById(id), c=$('display'),x=c.getContext('2d'),W=c.width,H=c.height,pi=Math.PI;
+let state={}, night=false,auto=true,keys=new Set(),commands=[],audio,osc,gain,filter;
+const names=['P1  YOU','P2  REX','P3  SOL','P4  LUX'];
+let cars=Array.from({length:4},(_,i)=>[0,-15+i*10,0,100,0,-15+i*10]),tick=0;
+$('mode').onchange=()=>$('timebox').hidden=$('mode').value==='distance';
+function duration(){return $('mode').value==='time'?Number($('seconds').value):0}
+function send(cmd){
+ if(cmd==='go'&&$('mode').value==='time'&&!$('seconds').reportValidity())return;
+ commands.push(cmd)
+}
+function toggle(){send(state.paused?'go':'pause')}
+function pilot(v){auto=v;$('auto').textContent=v?'自动驾驶':'手动驾驶';$('auto').classList.toggle('on',v)}
+$('auto').onclick=()=>pilot(!auto);
+$('go').onclick=toggle;
+$('theme').onclick=()=>{night=!night;$('theme').textContent=night?'切换落日':'切换夜景'};
+$('reset').onclick=()=>send('reset');
+$('bench').onclick=()=>send('bench');
+$('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
+$('sound').onclick=()=>{
+ if(!audio){audio=new AudioContext();osc=audio.createOscillator();osc.type='sawtooth';gain=audio.createGain();gain.gain.value=0;filter=audio.createBiquadFilter();filter.frequency.value=240;osc.connect(filter).connect(gain).connect(audio.destination);osc.start()}
+ else if(audio.state==='running')audio.suspend();else audio.resume();
+ audio.onstatechange=()=>$('sound').textContent=audio.state==='running'?'声音开':'声音关';audio.onstatechange()
+};
+let keymap={ArrowLeft:1,KeyA:1,ArrowRight:2,KeyD:2,ArrowUp:4,KeyW:4,ArrowDown:8,KeyS:8,ShiftLeft:16,ShiftRight:16};
+onkeydown=e=>{if(e.target.matches('input,select')){
+ if(e.key==='Enter'||e.code==='Space'){e.preventDefault();e.target.blur();toggle()}return
+}if(e.code==='Space'){e.preventDefault();if(!e.repeat)toggle()}else if(keymap[e.code]){e.preventDefault();if(auto)pilot(false);keys.add(e.code)}};
+onkeyup=e=>keys.delete(e.code);onblur=()=>keys.clear();
+document.onvisibilitychange=()=>{if(document.hidden)send('pause')};
+let closedGame=false,replay=0,previous;
+$('stop').onclick=async()=>{closedGame=true;await fetch(location.pathname,{method:'POST',body:JSON.stringify({cmd:'stop',keys:0})}).catch(()=>{});state.paused=true;$('stats').textContent='已退出，可以关闭页面';audio?.suspend()};
+async function poll(){
+ if(closedGame)return;
+ try{
+ let bits=auto?32:0;for(const k of keys)bits|=keymap[k];
+ let res=await fetch(location.pathname,{method:'POST',body:JSON.stringify({cmd:commands.shift(),keys:bits,duration:duration()})});
+ state=await res.json();
+ $('seconds').disabled=$('mode').disabled=!!(state.tick&&!state.finished);
+ telemetry();
+ $('source').textContent=state.board?'FPGA   /   '+state.board:'RV32I   /   指令模拟';
+ $('go').textContent=state.finished?'再赛一场':!state.paused?'暂停':state.tick?'继续比赛':'开始比赛';
+ $('stats').textContent=(state.cars.length?'6 进程　':'')+state.status;
+ if(state.result){
+ let [ms,hash]=state.result,ok=hash.join('')==='c2ebb3c33a94f781b94610a7d227d950';
+ let el=$('benchmarks');el.hidden=false;
+ el.textContent=(state.board?'串口端到端':'模拟器 · 非板上成绩')+'　131,072 次更新　'+ms+' ms　'+Math.round(131072000/ms).toLocaleString()+' 次/秒　'+(ok?'校验通过':'校验不符')+'　'+hash.join(' / ')
+ if(state.board){
+ el.textContent+='　主频标注 '+(state.mhz?state.mhz+' MHz':'未知')
+ if(ok&&state.history[50]&&state.history[100]){
+ el.textContent+='　50 / 100 MHz 耗时比 '+(state.history[50]/state.history[100]).toFixed(2)+'×'
+ if(previous!==ms){replay=performance.now();previous=ms}
+ }
+ }
+ }
+ }catch{state.paused=true;$('stats').textContent='连接中断，请检查启动窗口'}
+ setTimeout(poll,27)
+}
+poll();
+
+function rand(n){let z=Math.sin(n*423.17+267.232)*32456.119;return z-Math.floor(z)}
+function rect(a,b,w,h,col){x.fillStyle=col;x.fillRect(a,b,w,h)}
+function poly(p,col){x.fillStyle=col;x.beginPath();p.forEach(([a,b],i)=>i?x.lineTo(a,b):x.moveTo(a,b));x.closePath();x.fill()}
+function stroke(p,col,width=1){x.strokeStyle=col;x.lineWidth=width;x.beginPath();p.forEach(([a,b],i)=>i?x.lineTo(a,b):x.moveTo(a,b));x.stroke()}
+function text(s,a,b,col,size=14,align='left'){x.textAlign=align;x.font='bold '+size+'px Consolas, Microsoft YaHei';x.fillStyle=col;x.fillText(s,a,b)}
+function grad(a,b,cols){let g=x.createLinearGradient(0,a,0,b);cols.forEach((v,i)=>g.addColorStop(i/(cols.length-1),v));return g}
+function circle(a,b,r,col){x.fillStyle=col;x.beginPath();x.arc(a,b,r,0,pi*2);x.fill()}
+let colors=['#46ebff','#ff7583','#ffd062','#bb9aff'];
+const plans=['直道加速','抢道突击','弯道冲刺','蓄能爆发'];
+$('crew').innerHTML=names.map((n,i)=>'<article style="--t:'+colors[i]+'"><strong>'+n+'</strong><span id="plan'+i+'">'+plans[i]+'</span><output id="live'+i+'">等待进程</output></article>').join('');
+$('crew').insertAdjacentHTML('beforeend','<article style="--t:#ffc18a"><strong>P5 VAN</strong>稀疏车流<output id="traffic">等待进程</output></article>');
+$('crew').insertAdjacentHTML('beforeend','<article style="--t:#8cbcff"><strong>P6 SKY</strong>天气与道具<output id="sky">等待进程</output></article>');
+function telemetry(){
+ if(state.item){
+ const [d,l,boost]=state.item;
+ $('sky').innerHTML='<em>'+(state.rain?'阵雨':'晴天')+'</em><span>'+(boost?'加速':'护盾')+' · '+((l+35)/10)+' 道</span><span>'+Math.ceil((d-state.cars[0][0])/72)+' m</span>'
+ }
+ const van=state.traffic;
+ if(van){
+ let gap=Math.round((van[0]-state.cars[0][0])/72);
+ $('traffic').innerHTML=van[2]?'<span>车道 '+((van[1]+35)/10)+'</span><em>'+(gap<0?'后方 ':'前方 ')+Math.abs(gap)+' m</em><span>'+van[2]+' km/h</span>':'<span>等待投放</span><em>已生成 '+van[3]+' 辆</em>'
+ }
+ $('round').value=state.tick.toLocaleString();
+ $('packets').value=(state.tick*6).toLocaleString();
+ $('latency').value=state.tick?state.round_ms.toFixed(1)+' ms':'—';
+ $('plan0').textContent=auto?plans[0]:'玩家操控';
+ state.cars.forEach(([d,l,v,e,f,target],i)=>{
+ let manual=i===0&&!auto;
+ let fx=state.cars[i][8];let action=(fx&31)?'撞停':fx&64?'道具加速':fx&32?'护盾':(f&15)?'碰撞减速':manual&&state.cars[0][6]?'手动过弯':!manual&&l!==target?(target>l?'右移 →':'← 左移'):(f&16)?'氮气加速':v?'巡航':state.tick?'停车':'待发';
+ let lane=manual||l===target?'车道 '+((target+35)/10):'驶向 '+((target+35)/10)+' 道';
+ $('live'+i).innerHTML='<span>'+lane+'</span><em>'+action+'</em><span>'+v+' km/h</span>'
+ })
+}
+let banking=0,vanD=0,vanId=-1;
+function drawVan(a,b,s,t,delta){
+ x.save();x.translate(a,b);x.scale(s,s);
+ rect(-62,-10,124,15,'#060715');
+ rect(-59,-97,118,90,grad(-97,-7,['#fff4b8','#e79747','#984924']));
+ rect(-54,-91,108,52,'#241c36');rect(-50,-87,99,43,'#44334b');
+ rect(-2,-90,4,54,'#f3b572');rect(-59,-34,118,19,'#201826');
+ for(let k=-56;k<46;k+=22)poly([[k,-17],[k+10,-17],[k+20,-32],[k+10,-32]],'#ffce54');
+ for(let k of [-1,1]){
+ x.shadowBlur=17;x.shadowColor='#ff852f';
+ rect(k*39-10,-104,20,8,Math.sin(9*t)>0?'#fffedb':'#e98024');
+ rect(k*49-8,-14,16,8,'#ff4c53')}
+ x.restore();
+ if(delta>0){
+ rect(a-41,b-105*s-25,82,21,'#271933');
+ text('慢车 '+Math.round(delta/72)+'m',a,b-105*s-10,'#ffcf89',13,'center')
+ }
+}
+function highway(t,travel){
+let hy=208,sunx=594+60*Math.sin(t*.33),curve=148*banking;
+rect(0,0,W,H,grad(0,hy+50,night?['#070f32','#272471','#4d83af']:['#241455','#942c82','#ff6f67','#ffcb72']));
+for(let i=0;i<140;i++)rect(rand(i)*W,rand(i+300)*146,1.6,1.6,'#fffc');
+let glow=x.createRadialGradient(sunx,145,40,sunx,145,205);glow.addColorStop(0,night?'#5bdaff66':'#ffad3d99');glow.addColorStop(1,'#ff9e4000');rect(0,0,W,260,glow);
+x.save();x.beginPath();x.arc(sunx,144,91,0,pi*2);x.clip();let sg=grad(50,224,night?['#ddffff','#51a3f7']:['#fff6bc','#ffc257','#ff4465']);for(let i=0;i<194;i++)if(i<70||i%12>1+Math.floor((i-70)/24))rect(sunx-94,50+i,188,1.5,sg);x.restore();
+for(let j=0;j<3;j++){let p=[[0,260]];for(let i=0;i<=80;i++)p.push([i*14,172+j*23-50*rand(i+600*j)-Math.abs(i-40)*1.3+22*Math.sin(i*.26+j)]);poly([...p,[W,260]],['#763572','#532465','#301856'][j])}
+for(let i=0;i<85;i++){let a=i*14-22,w=10+rand(i+90)*30,h=14+rand(i+19)*Math.pow(Math.abs(a-560)/530,1.2)*155;rect(a,226-h,w,h,'#19173d');rect(a,226-h,w,2,'#cb5085');if(i%3==0)rect(a+6,208-h,1,18,'#ff829e');for(let r=0;r<h-6;r+=8)for(let k=4;k<w-2;k+=5)if(rand(i*80+r+k)>.62)rect(a+k,231-h+r,2,3,i%2?'#f2a698':'#9caaff')}
+rect(0,hy,W,H-hy,grad(hy,H,['#40174b','#150f33','#190f34']));
+function pos(z,l=0){
+ const player=state.cars?.[0],ahead=Math.max(0,1400*(.60/Math.max(.085,z)-1));
+ // Weight the curvature of the next segment by the fraction visible ahead.
+ let mix=player&&ahead>0?Math.max(0,1-(4096-player[0]%4096)/ahead)**2:0;
+ let turn=curve*(1-mix)+148*(player?.[7]||0)*mix;
+ return [560+turn*(1-z)*(1-z)+l*(25+620*z),hy+z*382]
+}
+for(let i=-26;i<=26;i++)stroke(Array.from({length:20},(_,j)=>pos(j/19,i*.24)),'#ca347b99',1.3);
+for(let j=0;j<19;j++){let z=((j/19+travel*.54)%1)**2;rect(0,hy+382*z,W,1+z,'#d0397d88')}
+for(let j=0;j<110;j++){let z=j/110,u=(j+1.05)/110,band=(Math.floor(2/(z+.05)-travel*7)&1);
+ let strip=(a,b,col)=>poly([pos(z,a),pos(z,b),pos(u,b),pos(u,a)],col);
+ strip(-1,1,'#151831');for(let lane=0;lane<6;lane+=2)strip(-1+lane/3,-1+(lane+1)/3,'#817cff10');
+ for(let k of [-1,1]){strip(k,k*1.06,band?'#ff567e':'#ffe2bf');strip(k*.974,k*.989,'#f2c9eb')}
+ if(band)for(let k of [-2/3,-1/3,0,1/3,2/3])strip(k-.006,k+.006,'#b6bce3')}
+for(let j=0;j<10;j++){let z=(((j/10+travel*.37)%1)**2);for(let k of [-1,1]){
+let [a,b]=pos(z,k*1.11),h=20+z*220;stroke([[a,b],[a,b-h],[a-k*h*.29,b-h]],'#282343',2+z*6);
+x.shadowColor='#ff77c5';x.shadowBlur=10;stroke([[a,b-h],[a-k*h*.29,b-h]],'#ffded9',2+z*5);x.shadowBlur=0}}
+for(let lane=1;lane<=6;lane++){
+ let [a,b]=pos(.795,(lane*10-35)/30);
+ type('0'+lane,a,b,20,'#aaaaff60','center')
+}
+if(Math.abs(banking)>.2){
+ let side=Math.sign(banking);
+ for(let j=0;j<5;j++){
+ let z=.04+.65*((j/5+travel*.32)%1)**2,[a,b]=pos(z,-side*1.115),s=8+z*38;
+ rect(a-s*.8,b-s*2,s*1.6,s*1.4,'#190f2b');
+ stroke([[a-side*s*.35,b-s*1.85],[a+side*s*.34,b-s*1.3],[a-side*s*.35,b-s*.8]],'#ffda64',s*.27)
+ }}
+// All actors use one camera. Depth is measured from P1 in 1/72 m.
+const origin=cars[0][0],order=[],van=state.traffic,item=state.item;
+function project(d,i){
+ const delta=d-origin;
+ if(delta < -575 || delta>7560)return;
+ order.push([.60/(1+delta/1400),i])
+}
+cars.forEach((car,i)=>project(car[0],i));
+if(van)project(vanD,4);
+if(item)project(item[0],5);
+order.sort((a,b)=>a[0]-b[0]);
+for(let [z,i] of order){
+ if(i===5){
+ let [a,b]=pos(z,item[1]/30),col=item[2]?'#65fff3':'#b9a4ff';
+ x.save();x.translate(a,b-10);x.scale(.35+z,.35+z);
+ x.shadowBlur=18;x.shadowColor=col;
+ poly([[0,-71],[32,-39],[0,-7],[-32,-39]],col);
+ poly([[0,-65],[26,-39],[0,-13],[-26,-39]],'#10132b');
+ if(item[2])poly([[1,-57],[-12,-35],[-1,-35],[-5,-21],[13,-43],[3,-43],[9,-57]],col);
+ else poly([[-14,-50],[0,-55],[14,-50],[11,-35],[0,-24],[-11,-35]],col);
+ x.restore();text(item[2]?'加速':'护盾',a,b-84*(.35+z),col,13,'center');continue
+ }
+ if(i===4){
+ let [a,b]=pos(z,van[1]/30);
+ drawVan(a,b,.18+z*1.04,t,van[0]-state.cars[0][0]);
+ continue
+ }
+ let [d,l,v,energy,flags]=cars[i],col=colors[i],boost=flags&16,hit=flags&15;
+ let [a,b]=pos(z,l/30),s=.10+z*1.13;
+ let fx=state.cars?.[i]?.[8]||0;
+ if(fx&31)hit=1;
+ if(fx&32){x.save();x.beginPath();x.ellipse(a,b-30*s,82*s,53*s,0,0,2*pi);x.fillStyle='#bca2ff36';x.fill();x.strokeStyle='#c9adff';x.lineWidth=3;x.stroke();x.restore()}
+ let target=state.cars?.[i]?.[5]??l;
+ if(i===0&&!auto)target=l+6*((keys.has('KeyD')||keys.has('ArrowRight'))-(keys.has('KeyA')||keys.has('ArrowLeft')));
+ if(Math.abs(l-target)>.65&&v>0){
+ let [u,w]=pos(z,target/30),side=Math.sign(u-a);
+ x.shadowColor=col;x.shadowBlur=10;
+ for(let k=0;k<2;k++){let q=a+side*(74*s+12*k);stroke([[q,b-32*s],[q+side*7,b-22*s],[q,b-12*s]],col,3)}
+ stroke([[a,b+7],[u,w+7]],col,2);x.shadowBlur=0
+ }
+ x.save();x.translate(a,b);x.scale(s,s);x.rotate((l-(state.cars?.[i]?.[1]??l))*.014);
+ if(v>50&&!state.paused){
+ for(let k of [-1,1]){
+ let h=boost?135:28;
+ poly([[k*46,-21],[k*35,-17],[k*66,h],[k*83,h]],grad(-20,h,[boost?col:'#ff497ca0',col+'00']));
+ if(boost)for(let n=0;n<14;n++){let u=rand(n+10)*120;rect(k*(42+u*.3+rand(n)*12),((t*450+u)%120),1.5,12,col)}
+ }}
+ x.shadowBlur=22;x.shadowColor=col;rect(-58,-8,116,9,col);x.shadowBlur=0;
+ for(let k of [-61,42])rect(k,-26,19,30,'#060512');
+ poly([[-66,-12],[-63,-34],[-45,-45],[-32,-60],[32,-60],[45,-45],[63,-34],[66,-12],[50,-4],[-50,-4]],grad(-60,0,['#fff',col,col,'#392044']));
+ poly([[-42,-44],[-30,-58],[30,-58],[42,-44]],grad(-59,-44,['#426493','#180f33']));
+ for(let j=0;j<4;j++)rect(-34-j*2,-56+j*3,68+j*4,1.5,'#110c28');
+ rect(-58,-31,116,20,'#150d25');rect(-58,-14,116,2,col);rect(-69,-44,138,4,'#130e2a');rect(-69,-45,138,2,col);
+ for(let k of [-1,1]){rect(k*40-3,-41,6,7,'#121329');x.shadowColor='#ff2559';x.shadowBlur=12;rect(k*37-17,-28,34,8,'#ff194e');x.shadowBlur=0;rect(k*37-16,-27,32,2,'#ffdfbf');rect(k*34-10,-10,20,6,'#0a0716');
+ if(boost)poly([[k*34-7,-6],[k*34+7,-6],[k*34,18+rand(Math.floor(t*25))*30]],'#afffff')}
+ rect(-14,-24,28,9,'#fff6e2');text('RV 0'+(i+1),0,-16,'#161028',8,'center');
+ if(hit)for(let k=0;k<16;k++)rect(140*rand(k+Math.floor(t*44))-70,rand(5+k)*49-14,3,8,'#ffbd44');
+ x.restore();
+ let tag=i?'P'+(i+1):'P1  YOU',tw=i?35:72;
+ rect(a-tw/2,b-65*s-25,tw,20,col);text(tag,a,b-65*s-10,'#17102d',15,'center');
+}
+if(!state.paused&&(cars[0][4]&16))for(let i=0;i<48;i++){let z=(rand(i)+t*1.6)%1,k=(i%2?1:-1)*(1.15+rand(i+4)*2);stroke([pos(z,k),pos(z+.13,k)],'#84eaff66',1.6)}
+if(state.rain){
+ rect(0,0,W,H,'#07234755');
+ for(let n=0;n<290;n++){
+ let a=rand(n+738)*W,b=(rand(n)*H+tick*36)%H;
+ stroke([[a,b],[a-6,b+14+rand(n+32)*18]],'#bfe9ff80',1.2)
+ }
+}
+for(let i=0;i<H;i+=4)rect(0,i,W,1,'#0b082112')
+}
+function type(str,a,b,size,col='#fff',align='left'){
+ x.save();x.translate(a,b);x.transform(1,0,-.17,1,0,0);x.textAlign=align;x.fillStyle=col;x.font='1000 '+size+'px Arial, Microsoft YaHei';x.fillText(str,0,0);x.restore()
+}
+function hud(){
+ let ranked=cars.map((p,i)=>i).sort((a,b)=>cars[b][0]-cars[a][0]),[d,l,v,e,flags]=cars[0];
+ rect(0,0,W,130,grad(0,130,['#0b0925cc','#120d2400']));
+ rect(0,460,W,130,grad(460,590,['#120d2400','#0a071dea']));
+ const live=state.cars?.length?state.cars:cars,limit=state.tick?state.duration:duration();
+ ranked.sort((a,b)=>live[b][0]-live[a][0]);
+ const lead=live[ranked[0]][0],behind=(lead-live[0][0])/72;
+ for(let j=0;j<4;j++){
+ let i=ranked[j],y=23+j*29,delta=(live[i][0]-live[0][0])/72;
+ rect(24,y,218,26,'#0e0c29e8');rect(24,y,4,26,colors[i]);type(j+1,35,y+19,17);
+ text(names[i],58,y+18,colors[i],15);
+ text(i?((delta>0?'前方 ':delta<0?'后方 ':'并排 ')+Math.abs(delta).toFixed(1)+' m'):Math.floor(live[0][0]/72)+' m',232,y+18,'#e4e0ff',14,'right')}
+ rect(24,143,218,28,'#110f2be8');
+ text(behind>0?'距首位 '+behind.toFixed(1)+' m':state.tick?'领先 '+((lead-live[ranked[1]][0])/72).toFixed(1)+' m':'等待发车',35,163,behind?'#ffb177':'#5efdf4',16);
+ text('0',289,39,'#ddd',13,'right');
+ let span=limit?Math.max(72000,Math.ceil(lead/72000)*72000):144000;
+ text((span/72000)+' KM',837,39,'#ddd',13);
+ rect(300,32,524,4,'#fbddff66');
+ for(let i of ranked.slice().reverse()){let a=300+524*Math.min(1,live[i][0]/span);rect(a-3,27,6,14,colors[i])}
+ let ms=limit?Math.max(0,limit*1000-(state.tick||0)*50):Math.round(tick*50);
+ type(String(Math.floor(ms/60000)).padStart(2,'0')+':'+((ms%60000)/1000).toFixed(2).padStart(5,'0'),1090,52,35,'#fff','right');
+ text((state.rain?'阵雨 · 湿滑':'晴天')+(limit?'  /  剩余时间':'  /  赛道计时'),1087,76,'#efd9fe',14,'right');
+ type(String(state.cars?.[0]?.[2]??Math.round(v)).padStart(3,'0'),30,560,72);type('km/h',183,558,19,'#b4c4ea');
+ for(let i=0;i<24;i++)rect(32+i*8,569,6,5,i<v/12?(i>18?'#ff6483':colors[0]):'#51445d');
+ type(flags&16?'BOOST':'NITRO',873,541,23,colors[0]);text(Math.round(e)+'%',1085,541,'#fff',20,'right');
+ for(let i=0;i<20;i++)rect(870+i*11,552,9,14,i<e/5?colors[0]:'#544261');
+ if(state.tick&&!state.finished){
+ let p=state.cars[0],bend=p[6],next=p[7],remain=Math.ceil((4096-p[0]%4096)/72);
+ let sign=n=>n>0?'右':'左';
+ let label=bend?sign(bend)+(Math.abs(bend)===2?'急弯':'弯')+'  '+(bend>0?'▶':'◀'):'直道';
+ rect(896,96,194,66,'#100d29dc');
+ text(label,1075,122,bend?'#ffdc78':'#61faff',20,'right');
+ let tip=next&&bend!==next&&remain<=48?remain+' m 后'+sign(next)+(Math.abs(next)>1?'急弯':'弯'):bend?(auto?'自动修正方向':bend>0?'轻点 D 向右修正':'轻点 A 向左修正'):'注意前方车流';
+ text(tip,1075,147,'#f5efff',14,'right');
+ if(state.traffic?.[2]&&!(live[0][8]&31)){
+ let gap=(state.traffic[0]-p[0])/72;
+ if(gap>0&&gap<66&&Math.abs(p[1]-state.traffic[1])<8){
+ rect(454,510,212,32,'#210f1be8');text('前方慢车  '+Math.ceil(gap)+' m   请变道',560,532,'#ffbc6e',16,'center')}
+ }
+ }
+ let effect=live[0][8]||0;
+ if(effect&&!state.finished){
+ let crash=effect&31;
+ rect(422,466,276,36,'#100d29ef');
+ text(crash?'撞停  ·  '+(crash*.05).toFixed(2)+' s  /  氮气耗尽':effect&64?'极速加成':'护盾已就绪',560,490,crash?'#ff776c':'#75fffa',18,'center')
+ }
+ if((flags&15)||(effect&31)){x.strokeStyle='#ff486d99';x.lineWidth=12;x.strokeRect(0,0,W,H)}
+ if(state.passed&&!state.paused&&state.tick-state.passed[0]<27){
+ let [when,i,j]=state.passed;
+ x.save();x.globalAlpha=Math.min(1,(27+when-state.tick)/6);
+ rect(425,58,270,36,'#0d0d29e0');rect(425,58,4,36,colors[i]);
+ type(names[i],446,83,19,colors[i]);text('超越',560,82,'#fff',15,'center');type(names[j],674,83,19,colors[j],'right');x.restore()
+ }
+ if(replay&&state.paused&&performance.now()-replay<8000){
+ let elapsed=(performance.now()-replay)/4800*Math.max(state.history[50],state.history[100]);
+ rect(234,188,652,207,'#0b0b22ec');text('实板计时回放  /  按总耗时等比动画',560,224,'#fff',19,'center');
+ [50,100].forEach((mhz,i)=>{let y=278+i*66,ratio=Math.min(1,elapsed/state.history[mhz]);
+ text(mhz+' MHz',260,y,colors[i],18);rect(360,y-5,370,3,'#705387');rect(360,y-5,370*ratio,3,colors[i]);
+ let a=360+370*ratio;poly([[a-18,y-7],[a-9,y-19],[a+6,y-19],[a+18,y-7],[a+18,y],[a-18,y]],colors[i]);
+ for(let k of [-10,10])circle(a+k,y,5,'#aea5c9');
+ text(state.history[mhz]+' ms',864,y,'white',16,'right')})
+ }else if(state.paused||!state.cars?.length){
+ let intro=!state.tick&&!state.finished;
+ let label=state.finished?names[ranked[0]]+'  WINS':intro?'NEON RUSH':'PAUSED';
+ x.save();x.shadowColor='#30053a';x.shadowBlur=20;
+ type(label,560,157,70,'#8c1c64','center');x.shadowBlur=0;
+ type(label,560,152,70,grad(90,155,['#ffffff','#fff7c9','#ff899b']),'center');x.restore();
+ let hint=closedGame?"已退出":state.error?'启动失败 · 请查看终端':!state.cars?.length||state.status==='四进程计时中'?state.status:state.finished?'P1 第 '+(ranked.indexOf(0)+1)+' 名  ·  '+(live[0][0]/72).toFixed(1)+' m':intro?'空格  /  发车':'空格  /  继续';
+ rect(436,171,248,30,'#140e2ee6');text(hint,560,192,'#fff',16,'center')
+ }
+}
+let last=0;
+function frame(ms){
+ let dt=Math.min(100,ms-last);last=ms;
+ if(state.cars?.length){
+ let f=state.paused?1:1-Math.exp(-dt/55);
+ cars.forEach((p,i)=>p.forEach((v,j)=>p[j]=j===4?state.cars[i][j]:v+(state.cars[i][j]-v)*f));
+ let player=state.cars[0],van=state.traffic;
+ banking+=(player[6]-banking)*(state.paused?1:1-Math.exp(-dt/185));
+ if(van){vanD=vanId===van[3]?vanD+(van[0]-vanD)*f:van[0];vanId=van[3]}
+ tick+=(state.tick-tick)*f
+ }
+ if(audio){osc.frequency.setTargetAtTime(48+cars[0][2]*.61,audio.currentTime,.04);gain.gain.setTargetAtTime(state.paused?0:.055,audio.currentTime,.06)}
+ highway(ms/1000,cars[0][0]/4200);hud();requestAnimationFrame(frame)
+}
+requestAnimationFrame(frame)
+</script></html>

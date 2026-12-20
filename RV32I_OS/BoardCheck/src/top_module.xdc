@@ -1,0 +1,22 @@
+set_property PACKAGE_PIN W5 [get_ports clk_raw]
+set_property IOSTANDARD LVCMOS33 [get_ports clk_raw]
+set_property PACKAGE_PIN U18 [get_ports rst_raw]
+set_property IOSTANDARD LVCMOS33 [get_ports rst_raw]
+set_property IOSTANDARD LVCMOS33 [get_ports rx_in]
+set_property IOSTANDARD LVCMOS33 [get_ports tx_out]
+set_property PACKAGE_PIN B18 [get_ports rx_in]
+set_property PACKAGE_PIN A18 [get_ports tx_out]
+
+create_clock -name sys_clk -period 10.000 \
+    -waveform {0.000 5.000} [get_ports clk_raw]
+
+set_property CFGBVS VCCO [current_design]
+set_property CONFIG_VOLTAGE 3.3 [current_design]
+set_property -dict { PACKAGE_PIN U16 IOSTANDARD LVCMOS33 } [get_ports {led[0]}]
+set_property -dict { PACKAGE_PIN E19 IOSTANDARD LVCMOS33 } [get_ports {led[1]}]
+set_property -dict { PACKAGE_PIN U19 IOSTANDARD LVCMOS33 } [get_ports {led[2]}]
+set_property -dict { PACKAGE_PIN V19 IOSTANDARD LVCMOS33 } [get_ports {led[3]}]
+set_property -dict { PACKAGE_PIN W18 IOSTANDARD LVCMOS33 } [get_ports {led[4]}]
+set_property -dict { PACKAGE_PIN U15 IOSTANDARD LVCMOS33 } [get_ports {led[5]}]
+set_property -dict { PACKAGE_PIN U14 IOSTANDARD LVCMOS33 } [get_ports {led[6]}]
+set_property -dict { PACKAGE_PIN V14 IOSTANDARD LVCMOS33 } [get_ports {led[7]}]

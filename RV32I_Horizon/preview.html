@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RV32I 放映室 · 三个演示提案</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#10121c;color:#f5f4f0;font:16px 'Microsoft YaHei UI',sans-serif;--ink:#ffb183}main{max-width:1200px;margin:auto;padding:23px 32px}header,nav,.line,.toolbar{display:flex;align-items:center;gap:18px;flex-wrap:wrap}header{justify-content:space-between;margin-bottom:17px}header b{font:900 italic 23px Arial;letter-spacing:-1px}header span,footer{font-size:13px;color:#a8aec5}button,select{font:inherit;color:inherit;border:none;background:none;cursor:pointer}button:focus-visible,select:focus-visible{outline:2px solid var(--ink)}nav{gap:0;border-top:1px solid #343744}nav button{padding:17px 20px 14px;text-align:left;flex:1;color:#a9afc3;border-top:3px solid transparent;font-weight:bold;font-size:18px}nav button.active{color:var(--ink);background:#1e2131;border-color:var(--ink)}nav i{font:bold italic 20px Arial;margin-right:13px}nav button:hover,.toolbar button:hover{color:white;background:#282a39}canvas{width:100%;display:block;background:#070e1e}figure{position:relative;margin:0;overflow:hidden}.tag{position:absolute;top:14px;left:16px;font-size:12px;padding:5px 9px;background:#0b1024c9;color:#eee;pointer-events:none}.toolbar{background:#1e2131;padding:11px 15px;gap:12px;font-size:14px}.toolbar button,select{border:1px solid #54596e;background:#1e2131;padding:6px 15px;border-radius:5px}.toolbar .action{margin-left:auto;background:var(--ink);color:#14172b;font-weight:bold;border-color:var(--ink)}.toolbar .action:hover{color:#14172b;background:white}.line{align-items:start;gap:36px;margin:24px 0 17px}.line>div{flex:1}h2{font-size:15px;color:var(--ink);margin:0 0 6px}p{line-height:1.7;color:#e1e3ec;margin:0;font-size:15px}footer{border-top:1px solid #343744;padding-top:13px;line-height:1.7}#sheet{display:none}body.contact main{display:none}body.contact #sheet{display:block}
+@media(max-width:700px){main{padding:14px 10px}nav button{padding:12px 0;text-align:center;font-size:14px}nav i{margin-right:3px;font-size:14px}.tag{font-size:10px;left:5px;top:4px;padding:2px}.line{display:block;margin:15px 2px}.line>div{margin:10px 0}header{gap:4px}.toolbar{padding:8px;gap:6px}.toolbar button,select{padding:6px;font-size:13px}}
+</style>
+<main><header><b>RV32I &nbsp; / &nbsp; 放映室</b><span>单核四进程设计 · 浏览器动画预览 · 未连接开发板</span></header>
+<nav><button><i>A</i>落日高架</button><button><i>B</i>分形潮汐</button><button><i>C</i>四路寻径</button></nav>
+<figure><canvas id="display" width="1120" height="490"></canvas><div class="tag">概念效果　/　非实测</div></figure>
+<div class="toolbar"><button id="pause">暂停</button><button id="reset">重播</button><select id="speed" aria-label="动画速度"><option value="1">正常播放</option><option value=".5">半速播放</option><option value="2">两倍速</option></select><button class="action" id="action"></button></div>
+<div class="line"><div><h2>板上计算</h2><p id="compute"></p></div><div><h2>演示看点</h2><p id="story"></p></div><div><h2>100 MHz 怎么比</h2><p id="bench"></p></div></div>
+<footer>按 1 / 2 / 3 切换，空格暂停。预览由本机浏览器绘制，播放速度仅用于看效果。正式版拟由 FPGA 分时执行四个进程，电脑负责绘制与计时。没有 50 MHz 实板数据时仅显示估算。</footer></main>
+<canvas id="sheet" width="1440" height="760"></canvas>
+<script>
+const $=id=>document.getElementById(id), c=$('display'),x=c.getContext('2d'),W=c.width,H=c.height,pi=Math.PI;
+const info=[
+['#ffb183','切换夜景','四个进程各算一辆车的定点运动、弯道限速和赛道位置。电脑将位置投影到公路上。','四条独立轨迹汇进同一画面。弯道超车时，进程编号跟着车走，终点按计算步数判定。','同一赛道、同一种子，测四车完成固定仿真步数的总时间，动画插帧不计入算力。'],
+['#66e9ed','更换分形','四个进程分片计算 Julia 集，返回每个像素的逃逸次数。电脑拼接色块，放大显示。','从粗颗粒到完整图像，四色扫描线标明各任务的位置。切换参数，整张图会重新生长。','固定画幅与迭代上限，比较总迭代数、耗时与校验值。计时轮只传结果摘要，避免串口限速。'],
+['#b9da88','换一张地图','四个进程用相同的地图种子，从四角独立搜索中央目标，返回扩展节点与路径。','四种颜色铺开，最先找到出口的任务亮起完整路线。可以看见不同方向遇到的岔路。','批量求解相同地图，记录每秒扩展节点数。对比同一算法，不用单局胜负推算主频。']];
+let mode=0,t=0,play=true,variant=[0,0,0],last=0;
+function rand(n){let z=Math.sin(n*423.17+267.232)*32456.119;return z-Math.floor(z)}
+function rect(a,b,w,h,col){x.fillStyle=col;x.fillRect(a,b,w,h)}
+function poly(p,col){x.fillStyle=col;x.beginPath();p.forEach(([a,b],i)=>i?x.lineTo(a,b):x.moveTo(a,b));x.closePath();x.fill()}
+function stroke(p,col,width=1){x.strokeStyle=col;x.lineWidth=width;x.beginPath();p.forEach(([a,b],i)=>i?x.lineTo(a,b):x.moveTo(a,b));x.stroke()}
+function text(s,a,b,col,size=14,align='left'){x.textAlign=align;x.font='bold '+size+'px Consolas, Microsoft YaHei';x.fillStyle=col;x.fillText(s,a,b)}
+function grad(a,b,cols){let g=x.createLinearGradient(0,a,0,b);cols.forEach((v,i)=>g.addColorStop(i/(cols.length-1),v));return g}
+function circle(a,b,r,col){x.fillStyle=col;x.beginPath();x.arc(a,b,r,0,pi*2);x.fill()}
+let colors=['#46ebff','#ff7583','#ffd062','#bb9aff'];
+function highway(t){
+let night=variant[0]%2,hy=208,sunx=594+60*Math.sin(t*.33),curve=105*Math.sin(.84*t);
+rect(0,0,W,H,grad(0,hy+50,night?['#070f32','#272471','#4d83af']:['#241455','#942c82','#ff6f67','#ffcb72']));
+for(let i=0;i<140;i++)rect(rand(i)*W,rand(i+300)*146,1.6,1.6,'#fffc');
+let glow=x.createRadialGradient(sunx,145,40,sunx,145,205);glow.addColorStop(0,night?'#5bdaff66':'#ffad3d99');glow.addColorStop(1,'#ff9e4000');rect(0,0,W,260,glow);
+x.save();x.beginPath();x.arc(sunx,144,91,0,pi*2);x.clip();let sg=grad(50,224,night?['#ddffff','#51a3f7']:['#fff6bc','#ffc257','#ff4465']);for(let i=0;i<194;i++)if(i<70||i%12>1+Math.floor((i-70)/24))rect(sunx-94,50+i,188,1.5,sg);x.restore();
+for(let j=0;j<3;j++){let p=[[0,260]];for(let i=0;i<=80;i++)p.push([i*14,172+j*23-50*rand(i+600*j)-Math.abs(i-40)*1.3+22*Math.sin(i*.26+j)]);poly([...p,[W,260]],['#763572','#532465','#301856'][j])}
+for(let i=0;i<85;i++){let a=i*14-22,w=10+rand(i+90)*30,h=14+rand(i+19)*Math.pow(Math.abs(a-560)/530,1.2)*155;rect(a,226-h,w,h,'#19173d');rect(a,226-h,w,2,'#cb5085');if(i%3==0)rect(a+6,208-h,1,18,'#ff829e');for(let r=0;r<h-6;r+=8)for(let k=4;k<w-2;k+=5)if(rand(i*80+r+k)>.62)rect(a+k,231-h+r,2,3,i%2?'#f2a698':'#9caaff')}
+rect(0,hy,W,H-hy,grad(hy,H,['#40174b','#150f33','#190f34']));
+function pos(z,l=0){return [560+curve*(1-z)*(1-z)+l*(19+510*z),hy+z*282]}
+for(let i=-26;i<=26;i++)stroke([pos(0,i*.24),pos(1,i*.24)],'#ca347b99',1.3);
+for(let j=0;j<19;j++){let z=((j/19+t*.54)%1)**2;rect(0,hy+282*z,W,1+z,'#d0397d88')}
+for(let j=0;j<110;j++){let z=j/110,u=(j+1.05)/110,band=(Math.floor(2/(z+.05)+t*7)%2);
+ let strip=(a,b,col)=>poly([pos(z,a),pos(z,b),pos(u,b),pos(u,a)],col);
+ strip(-1,1,'#151831');strip(-.055,.055,'#ff67830d');
+ for(let k of [-1,1]){strip(k,k*1.06,band?'#ff567e':'#ffe2bf');strip(k*.974,k*.989,'#f2c9eb')}
+ if(band)for(let k of [-.5,0,.5])strip(k-.009,k+.009,'#b6bce3')}
+for(let j=0;j<10;j++){let z=(((j/10+t*.37)%1)**2);for(let k of [-1,1]){
+let [a,b]=pos(z,k*1.11),h=20+z*220;stroke([[a,b],[a,b-h],[a-k*h*.29,b-h]],'#282343',2+z*6);
+x.shadowColor='#ff77c5';x.shadowBlur=10;stroke([[a,b-h],[a-k*h*.29,b-h]],'#ffded9',2+z*5);x.shadowBlur=0}}
+let cars=[0,1,2,3].map(i=>[.41+.24*Math.sin(t*.83+i*1.74)+.07*Math.cos(i+t*.46),i]).sort((a,b)=>a[0]-b[0]);
+for(let [z,i] of cars){
+let [a,b]=pos(z,-.75+i*.5+.035*Math.sin(t+i)),col=colors[i],s=.16+z*1.22;
+x.save();x.translate(a,b);x.scale(s,s);x.shadowBlur=18;x.shadowColor=col;rect(-51,-6,102,6,col);x.shadowBlur=0;
+for(let k of [-54,37])rect(k,-21,17,26,'#07081a');
+poly([[-58,-10],[-57,-29],[-39,-38],[-27,-54],[27,-54],[39,-38],[57,-29],[58,-10],[43,-4],[-43,-4]],col);
+poly([[-34,-36],[-24,-51],[24,-51],[34,-36]],'#182041');rect(-52,-29,104,20,'#19152f');rect(-57,-34,114,4,col);rect(-49,-25,98,6,'#ff274a');rect(-31,-25,62,7,'#28223d');rect(-10,-19,20,7,'#fff4e1');rect(-45,-7,90,4,'#0d0e21');text('P'+(i+1),0,-64,col,20,'center');x.restore()}
+for(let i=0;i<H;i+=4)rect(0,i,W,1,'#0b082111')
+}
+let julia,maze;
+function fractal(t){
+if(!julia){
+let f=document.createElement('canvas');f.width=W;f.height=H;let ctx=f.getContext('2d'),im=ctx.createImageData(W,H);
+let [r,s]=[[-.8,.156],[-.745,.113],[.285,.01],[-.4,.6]][variant[1]%4];
+let pal=[[6,9,31],[32,29,94],[34,106,147],[45,224,207],[255,239,168],[255,115,82],[124,46,124],[9,12,41]];
+for(let j=0;j<H;j++)for(let i=0;i<W;i++){
+let a=(i-W/2)/310,b=(j-H/2)/310,k=0;
+while(a*a+b*b<4&&k<80){let u=a*a-b*b+r;b=2*a*b+s;a=u;k++}
+let z=k==80?0:Math.log(1+k-Math.log2(Math.log2(a*a+b*b)/2))*2.85%7,l=Math.floor(z),p=(j*W+i)*4;
+for(let h=0;h<3;h++)im.data[p+h]=pal[l][h]+(pal[l+1][h]-pal[l][h])*(z-l);
+im.data[p+3]=255}
+ctx.putImageData(im,0,0);let small=document.createElement('canvas');small.width=80;small.height=35;small.getContext('2d').drawImage(f,0,0,80,35);julia=[f,small]}
+x.imageSmoothingEnabled=false;x.drawImage(julia[1],0,0,W,H);rect(0,0,W,H,'#080a2055');x.imageSmoothingEnabled=true;
+colors.forEach((col,i)=>{let a=i*280,h=Math.min(H,Math.floor((t%8)*[101,79,81,107][i]));
+if(h)x.drawImage(julia[0],a,0,280,h,a,0,280,h);
+if(h<H){rect(a,h,280,2,col);rect(a+8,h-24,44,24,col);text('P'+(i+1),a+30,h-6,'#101221',16,'center')}})}
+function search(t){
+const n=65,m=27,N=n*m,goal=(N-1)/2,xy=i=>[16+i%n*17,24+Math.floor(i/n)*17],ds=[1,-1,n,-n];
+if(!maze){
+let open=new Uint8Array(N),stack=[goal],seed=variant[2]*150+1;open[goal]=1;
+while(stack.length){let a=stack.at(-1),opts=ds.filter(d=>{let b=a+2*d;return b>n&&b<N-n&&Math.abs(b%n-a%n)<=2&&!open[b]});
+if(!opts.length){stack.pop();continue}let d=opts[Math.floor(rand(seed++)*opts.length)];open[a+d]=open[a+2*d]=1;stack.push(a+2*d)}
+for(let i=n+1;i<N-n;i++)if(i%n&&i%n<n-1&&rand(i+seed)<.11)open[i]=1;
+let runs=[n+1,2*n-2,N-n-2,N-2*n+1].map(start=>{
+let q=[start],prev={[start]:-1},dist={[start]:0};
+for(let a of q){if(a===goal)break;for(let d of ds){let b=a+d;if(open[b]&&prev[b]===undefined){prev[b]=a;dist[b]=dist[a]+1;q.push(b)}}}
+let path=[];for(let a=goal;a>=0;a=prev[a])path.unshift(xy(a));return {q,dist,path}});
+maze={open,runs}}
+let {open,runs}=maze,max=Math.max(...runs.map(r=>r.path.length)),step=Math.floor(Math.min(1,t%9/6.8)*max);
+rect(0,0,W,H,'#090e1c');
+for(let i=0;i<N;i++){let [a,b]=xy(i);if(!open[i])rect(a-8,b-8,16,16,'#273449')}
+let seen=new Uint8Array(N);
+ 
+let dist=new Uint16Array(N);dist.fill(65535);
+runs.forEach(({q,dist:d,path},k)=>{for(let i of q)if(d[i]<=step&&d[i]<dist[i]&&d[i]<path.length){dist[i]=d[i];seen[i]=k+1}});
+seen.forEach((v,i)=>{if(v){let [a,b]=xy(i),col=colors[v-1];rect(a-8,b-8,17,17,col+'38');circle(a,b,dist[i]==step?6:2.3,col)}});
+runs.forEach(({path},i)=>{if(step>=path.length-1){x.shadowBlur=10;x.shadowColor=colors[i];stroke(path,colors[i],4);x.shadowBlur=0}
+let [a,b]=path[0];rect(a-19,b-14,38,28,colors[i]);text('P'+(i+1),a,b+6,'#101221',18,'center')});
+let [a,b]=xy(goal);circle(a,b,15,'#131529');circle(a,b,11,'white');circle(a,b,6,'#fe604d')}
+let draw=()=>[highway,fractal,search][mode](t),tabs=[...document.querySelectorAll('nav button')];
+function choose(i){mode=i;t=0;tabs.forEach((b,k)=>b.classList.toggle('active',k===i));document.body.style.setProperty('--ink',info[i][0]);
+['action','compute','story','bench'].forEach((id,k)=>$(id).textContent=info[i][k+1]);if(!i&&variant[0]%2)$('action').textContent='切换落日';draw()}
+tabs.forEach((b,i)=>b.onclick=()=>choose(i));
+$('reset').onclick=()=>choose(mode);
+$('pause').onclick=()=>{play=!play;$('pause').textContent=play?'暂停':'继续'};
+$('action').onclick=()=>{variant[mode]++;julia=maze=null;choose(mode)};
+onkeydown=e=>{if(e.target.tagName==='SELECT')return;if('123'.includes(e.key))choose(+e.key-1);if(e.code==='Space'){e.preventDefault();$('pause').click()}};
+function frame(now){if(play){t+=Math.min(.08,(now-last)/1000)*Number($('speed').value);draw()}last=now;requestAnimationFrame(frame)}
+if(location.search==='?sheet'){
+document.body.className='contact';let sh=$('sheet');sh.width=1152;sh.height=850;let g=sh.getContext('2d');g.fillStyle='#10121c';g.fillRect(0,0,1152,850);
+function tile(i,time,a,b,w,h,label){mode=i;t=time;draw();g.drawImage(c,a,b,w,h);g.fillStyle=info[i][0];g.font='bold 22px Microsoft YaHei';g.fillText(label,a,b-14)}
+tile(0,3,16,50,1120,490,'A    落日高架');tile(1,4.1,16,593,552,241,'B    分形潮汐');tile(2,5.9,584,593,552,241,'C    四路寻径');g.fillStyle='#b0b6cb';g.font='16px Microsoft YaHei';g.fillText('RV32I    /    概念预览 · 非实测',909,35)
+}else{choose(0);requestAnimationFrame(frame)}
+</script></html>

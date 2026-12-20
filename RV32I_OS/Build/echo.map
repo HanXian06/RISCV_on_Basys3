@@ -1,0 +1,65 @@
+
+Discarded input sections
+
+ .text          0x00000000        0x0 .\Build\tmp\ccKwwedu.o
+ .data          0x00000000        0x0 .\Build\tmp\ccKwwedu.o
+ .bss           0x00000000        0x0 .\Build\tmp\ccKwwedu.o
+ .riscv.attributes
+                0x00000000       0x1a .\Build\tmp\ccKwwedu.o
+ .text          0x00000000        0x0 .\Build\tmp\cc4kv5cl.o
+ .data          0x00000000        0x0 .\Build\tmp\cc4kv5cl.o
+ .bss           0x00000000        0x0 .\Build\tmp\cc4kv5cl.o
+ .comment       0x00000000       0x34 .\Build\tmp\cc4kv5cl.o
+ .riscv.attributes
+                0x00000000       0x1c .\Build\tmp\cc4kv5cl.o
+
+Memory Configuration
+
+Name             Origin             Length             Attributes
+*default*        0x00000000         0xffffffff
+
+Linker script and memory map
+
+LOAD .\Build\tmp\ccKwwedu.o
+LOAD .\Build\tmp\cc4kv5cl.o
+LOAD Build/libuser.a
+LOAD <xPack>/bin/../lib/gcc/riscv-none-elf/15.2.0/rv32i/ilp32\libgcc.a
+                0x00000000                        . = 0x0
+
+.text           0x00000000       0x96
+ *(.init)
+ .init          0x00000000       0x14 .\Build\tmp\ccKwwedu.o
+                0x00000000                _start
+ *(.text*)
+ .text.startup.main
+                0x00000014       0x50 .\Build\tmp\cc4kv5cl.o
+                0x00000014                main
+                0x00000064                        __instructions_end = .
+ *(.rodata*)
+ .rodata.main.str1.4
+                0x00000064       0x32 .\Build\tmp\cc4kv5cl.o
+ *(.srodata*)
+                0x00001000                        . = ALIGN (0x1000)
+                0x00001000                        __code_end = .
+
+.data
+ *(.data*)
+ *(.sdata*)
+
+.bss
+ *(.bss*)
+ *(.sbss*)
+ *(COMMON)
+                0x00001000                        __image_end = .
+                0x00000001                        ASSERT ((__image_end <= 0x1f000), user image overlaps reserved page)
+
+/DISCARD/
+ *(.comment*)
+ *(.eh_frame*)
+ *(.riscv.attributes*)
+OUTPUT(Build/echo.elf elf32-littleriscv)
+
+.note.GNU-stack
+                0x00000000        0x0
+ .note.GNU-stack
+                0x00000000        0x0 .\Build\tmp\cc4kv5cl.o

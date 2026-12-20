@@ -1,0 +1,54 @@
+
+Build/swap.elf:     file format elf32-littleriscv
+
+
+Disassembly of section .text:
+
+00000000 <_start>:
+   0:	00000097          	auipc	ra,0x0
+   4:	014080e7          	jalr	ra,20(ra) # 14 <main>
+   8:	00000893          	addi	a7,zero,0
+   c:	00000073          	ecall
+  10:	0000006f          	jal	zero,10 <_start+0x10>
+
+00000014 <main>:
+  14:	0001e537          	lui	a0,0x1e
+  18:	00000593          	addi	a1,zero,0
+  1c:	00500893          	addi	a7,zero,5
+  20:	00000073          	ecall
+  24:	00300793          	addi	a5,zero,3
+  28:	06050463          	beq	a0,zero,90 <main+0x7c>
+  2c:	00050713          	addi	a4,a0,0 # 1e000 <__code_end+0x1d000>
+  30:	05b00793          	addi	a5,zero,91
+  34:	00001637          	lui	a2,0x1
+  38:	07900693          	addi	a3,zero,121
+  3c:	00f72023          	sw	a5,0(a4)
+  40:	00178793          	addi	a5,a5,1
+  44:	00c70733          	add	a4,a4,a2
+  48:	fed79ae3          	bne	a5,a3,3c <main+0x28>
+  4c:	00050713          	addi	a4,a0,0
+  50:	05b00793          	addi	a5,zero,91
+  54:	00001637          	lui	a2,0x1
+  58:	07900693          	addi	a3,zero,121
+  5c:	00072583          	lw	a1,0(a4)
+  60:	02f59c63          	bne	a1,a5,98 <main+0x84>
+  64:	00178793          	addi	a5,a5,1
+  68:	00c70733          	add	a4,a4,a2
+  6c:	fed798e3          	bne	a5,a3,5c <main+0x48>
+  70:	00000593          	addi	a1,zero,0
+  74:	00600893          	addi	a7,zero,6
+  78:	00000073          	ecall
+  7c:	00000537          	lui	a0,0x0
+  80:	0a050513          	addi	a0,a0,160 # a0 <__instructions_end>
+  84:	00200893          	addi	a7,zero,2
+  88:	00000073          	ecall
+  8c:	00000793          	addi	a5,zero,0
+  90:	00078513          	addi	a0,a5,0
+  94:	00008067          	jalr	zero,0(ra)
+  98:	00400793          	addi	a5,zero,4
+  9c:	ff5ff06f          	jal	zero,90 <main+0x7c>
+
+000000a0 <__instructions_end>:
+  a0:	70617773          	.insn	4, 0x70617773
+  a4:	4f20                	.insn	2, 0x4f20
+  a6:	004b                	.short	0x004b

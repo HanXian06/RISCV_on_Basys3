@@ -1,0 +1,3 @@
+PASS invalid commands, busy program, retransmission, image and data reclamation
+PASS clear-data keeps installation, resets only the selected program
+PASS reboot, unrelated save, fresh reinstall, page reuse and reserved pages

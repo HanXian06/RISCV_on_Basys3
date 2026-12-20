@@ -1,0 +1,52 @@
+
+Build/persist.elf:     file format elf32-littleriscv
+
+
+Disassembly of section .text:
+
+00000000 <_start>:
+   0:	00000097          	auipc	ra,0x0
+   4:	014080e7          	jalr	ra,20(ra) # 14 <main>
+   8:	00000893          	addi	a7,zero,0
+   c:	00000073          	ecall
+  10:	0000006f          	jal	zero,10 <_start+0x10>
+
+00000014 <main>:
+  14:	00100513          	addi	a0,zero,1
+  18:	000015b7          	lui	a1,0x1
+  1c:	00800893          	addi	a7,zero,8
+  20:	00000073          	ecall
+  24:	00050793          	addi	a5,a0,0
+  28:	00200513          	addi	a0,zero,2
+  2c:	02078663          	beq	a5,zero,58 <main+0x44>
+  30:	0007a683          	lw	a3,0(a5)
+  34:	52673737          	lui	a4,0x52673
+  38:	52170713          	addi	a4,a4,1313 # 52673521 <__code_end+0x52672521>
+  3c:	02e69063          	bne	a3,a4,5c <main+0x48>
+  40:	00000537          	lui	a0,0x0
+  44:	08850513          	addi	a0,a0,136 # 88 <__instructions_end>
+  48:	00000593          	addi	a1,zero,0
+  4c:	00200893          	addi	a7,zero,2
+  50:	00000073          	ecall
+  54:	00000513          	addi	a0,zero,0
+  58:	00008067          	jalr	zero,0(ra)
+  5c:	0007a683          	lw	a3,0(a5)
+  60:	00300513          	addi	a0,zero,3
+  64:	fe069ae3          	bne	a3,zero,58 <main+0x44>
+  68:	00e7a023          	sw	a4,0(a5)
+  6c:	00000513          	addi	a0,zero,0
+  70:	00000593          	addi	a1,zero,0
+  74:	00900893          	addi	a7,zero,9
+  78:	00000073          	ecall
+  7c:	00000537          	lui	a0,0x0
+  80:	09450513          	addi	a0,a0,148 # 94 <__instructions_end+0xc>
+  84:	fc9ff06f          	jal	zero,4c <main+0x38>
+
+00000088 <__instructions_end>:
+  88:	6570                	.insn	2, 0x6570
+  8a:	7372                	.insn	2, 0x7372
+  8c:	7369                	.insn	2, 0x7369
+  8e:	2074                	.insn	2, 0x2074
+  90:	00004b4f          	.insn	4, 0x4b4f
+  94:	65766173          	.insn	4, 0x65766173
+  98:	0064                	.insn	2, 0x0064

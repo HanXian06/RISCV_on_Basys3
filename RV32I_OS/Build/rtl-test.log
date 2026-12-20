@@ -1,0 +1,18 @@
+tx 10 end 0 data 00004000 cycle        5918
+tx 10 end 1 data 00004000 cycle        6168
+tx 00 end 0 data 00000002 cycle      481929
+tx 00 end 0 data 00010107 cycle      483118
+trap 00000019 pc 00000000 val 00000000
+tx 10 end 0 data 00005000 cycle      483909
+tx 10 end 1 data 00005000 cycle      484159
+trap 00000008 pc 00000024 val 00000000
+tx 01 end 0 data 6c6c6548 cycle      948632
+tx 01 end 0 data 7266206f cycle      949390
+tx 01 end 0 data 52206d6f cycle      950129
+tx 01 end 0 data 49323356 cycle      950868
+tx 01 end 0 data 00000a21 cycle      951393
+tx 00 end 1 data 00000a21 cycle      951677
+trap 00000008 pc 0000000c val 00000000
+tx 00 end 0 data 00010108 cycle      956420
+RTL PASS hello and exit, cycles      956421
+D:\temp\homework5\Test\rtl_smoke.sv:159: $finish called at 9564245000 (1ps)
