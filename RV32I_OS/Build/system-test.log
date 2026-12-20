@@ -1,9 +1,0 @@
-PASS boot, frame recovery in both directions and memory protection
-PASS seven installations, no automatic start
-PASS hello, first instruction fault and exit
-PASS blocking input, scheduling, 5 prints and timer 10
-PASS two parallel writers and task switches 55
-PASS write protection, initialized data, zeroed BSS
-PASS swap 30 pages with 26 available frames
-PASS ASID wrap 43 starts
-PASS persistence, reboot, shutdown and reserved pages

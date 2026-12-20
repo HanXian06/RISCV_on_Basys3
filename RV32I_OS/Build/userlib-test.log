@@ -1,3 +1,0 @@
-Build/myapp.rvp: 2 page(s), 1 read-only
-PASS calc and counter, input checks, saved count and fresh start
-PASS external multi-file build, integer boundaries, memory, UTF-8, formatting and division
